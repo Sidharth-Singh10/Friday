@@ -1,0 +1,177 @@
+{
+  "source": "https://arxiv.org/pdf/1706.03762v7#page=4",
+  "section": "Attention Is All You Need, §3",
+  "pdf_sha256": "bdfaa68d8984f0dc02beaca527b76f207d99b666d31d1da728ee0728182df697",
+  "entries": [
+    {
+      "id": "scale",
+      "verified": true,
+      "reference": "§3.2.1, Eq. 1, final paragraph and footnote 4",
+      "questions": [
+        "why divide the dot product by the square root of the key dimension",
+        "why do we scale the dot products in attention",
+        "why divide by the square root of the key dimension",
+        "why does scaled dot product attention use a square root",
+        "why are attention scores scaled before softmax"
+      ],
+      "answer": "Larger key dimensions can make dot products so large that softmax gives tiny gradients. Dividing by the square root of the key dimension keeps the scores on a more consistent scale."
+    },
+    {
+      "id": "formula",
+      "verified": true,
+      "reference": "§3.2.1, Eq. 1",
+      "questions": [
+        "what is scaled dot product attention",
+        "how does scaled dot product attention work",
+        "what is the formula for scaled dot product attention",
+        "explain scaled dot product attention"
+      ],
+      "answer": "Take the dot product of each query with each key. Divide the scores by the square root of the key dimension, then apply softmax. The resulting weights tell you how to combine the values."
+    },
+    {
+      "id": "variance",
+      "verified": true,
+      "reference": "§3.2.1, Footnote 4",
+      "questions": [
+        "what is the variance of the query key dot product",
+        "how does the variance of the dot product grow with the key dimension",
+        "what assumptions explain the variance of attention dot products"
+      ],
+      "answer": "Assume independent query and key components with zero mean and unit variance. Each product has variance one, so the variance of their sum equals the key dimension."
+    },
+    {
+      "id": "additive",
+      "verified": true,
+      "reference": "§3.2.1, Paragraph after Eq. 1",
+      "questions": [
+        "how does additive attention differ from dot product attention",
+        "what is the difference between additive and dot product attention",
+        "compare additive attention and dot product attention"
+      ],
+      "answer": "Additive attention scores a query and key with a feedforward network that has one hidden layer. Dot product attention uses their dot product, which can be computed efficiently with matrix multiplication."
+    },
+    {
+      "id": "heads",
+      "verified": true,
+      "page": 5,
+      "reference": "§3.2.2, motivation and multi-head equation",
+      "questions": [
+        "why use multiple attention heads",
+        "why do transformers use multiple attention heads",
+        "why would a single attention head be limiting",
+        "why use multi head attention instead of a single head"
+      ],
+      "answer": "Different heads can focus on different positions and features at the same time. A single head mixes the information into one weighted average, which can hide those distinctions."
+    },
+    {
+      "id": "combine",
+      "verified": true,
+      "page": 5,
+      "reference": "§3.2.2, multi-head equation and Figure 2 on page 4",
+      "questions": [
+        "how are attention heads combined",
+        "how does multi head attention work",
+        "what happens to the outputs of the attention heads"
+      ],
+      "answer": "Each head uses its own learned projections of the queries, keys and values. The heads run in parallel. The model joins their outputs side by side, then applies one more learned linear projection."
+    },
+    {
+      "id": "head-size",
+      "verified": true,
+      "page": 5,
+      "reference": "§3.2.2, last paragraph",
+      "questions": [
+        "how many attention heads did the original transformer use",
+        "what was the dimension of each head in the base transformer",
+        "how many heads are in the base transformer"
+      ],
+      "answer": "The base Transformer used eight heads. Each head used sixty four dimensions for queries, keys and values. That's the model width of five hundred and twelve divided by eight."
+    },
+    {
+      "id": "mask",
+      "verified": true,
+      "page": 5,
+      "reference": "§3.2.3, decoder self-attention",
+      "questions": [
+        "why do we mask future tokens",
+        "why mask future tokens",
+        "why does the decoder use a causal mask",
+        "how does masked decoder self attention work",
+        "what is causal masking in the transformer decoder"
+      ],
+      "answer": "Masking stops the decoder from looking ahead at the answer. Before softmax, it sets scores for future positions to negative infinity. Those positions then get zero attention weight."
+    },
+    {
+      "id": "cross",
+      "verified": true,
+      "page": 5,
+      "reference": "§3.2.3, encoder-decoder attention",
+      "questions": [
+        "how does encoder decoder attention work",
+        "where do the queries keys and values come from in cross attention",
+        "how does the transformer decoder attend to the encoder"
+      ],
+      "answer": "The decoder supplies the queries. The encoder output supplies the keys and values. That lets each decoder position draw information from anywhere in the input sequence."
+    },
+    {
+      "id": "encoder",
+      "verified": true,
+      "page": 5,
+      "reference": "§3.2.3, encoder self-attention",
+      "questions": [
+        "how does encoder self attention work",
+        "which positions can the transformer encoder attend to",
+        "where do the keys and values come from in encoder self attention"
+      ],
+      "answer": "In encoder self attention, queries, keys and values all come from the same input to the layer. Each position can attend to every position in that input, including itself."
+    },
+    {
+      "id": "feedforward",
+      "verified": true,
+      "page": 5,
+      "reference": "§3.3, Eq. 2 and following paragraph",
+      "questions": [
+        "how does the position wise feed forward network work",
+        "what does position wise mean in the transformer feed forward network",
+        "does the transformer feed forward network share weights across positions"
+      ],
+      "answer": "Each position goes through the same two linear transformations, with a rectified linear activation between them. The weights are shared across positions within a layer, but different layers learn different weights."
+    },
+    {
+      "id": "embeddings",
+      "verified": true,
+      "page": 5,
+      "reference": "§3.4, embeddings and softmax",
+      "questions": [
+        "which weights are shared in the original transformer embedding layers",
+        "how does weight tying work in the original transformer",
+        "does the original transformer share input and output embeddings"
+      ],
+      "answer": "The original Transformer shares one weight matrix between the input embedding, the output embedding and the linear transformation just before the final softmax."
+    },
+    {
+      "id": "position",
+      "verified": true,
+      "page": 6,
+      "reference": "§3.5, first paragraph",
+      "questions": [
+        "why do transformers need positional encoding",
+        "why add positional encodings to embeddings",
+        "how does the original transformer know the order of tokens"
+      ],
+      "answer": "The original Transformer has no recurrence or convolution to tell it the order of tokens. It adds a position vector to each token embedding at the start of both the encoder and the decoder."
+    },
+    {
+      "id": "sinusoidal",
+      "verified": true,
+      "page": 6,
+      "reference": "§3.5, sinusoidal equations and final two paragraphs",
+      "questions": [
+        "why did the transformer use sine and cosine for positional encoding",
+        "why use sinusoidal instead of learned positional embeddings",
+        "why did the authors choose sinusoidal positional encodings"
+      ],
+      "answer": "The authors thought sine and cosine could make relative positions easier to learn and might generalize to longer sequences. Learned embeddings gave nearly identical results in their experiments."
+    }
+  ]
+}
