@@ -1,0 +1,23 @@
+{"type": "loading", "ms": 6}
+{"type": "ready", "ms": 35163, "model": "opencode-go/deepseek-v4.1-flash#low"}
+{"type": "listening", "ms": 35328}
+{"type": "partial", "ms": 35724, "text": "why"}
+{"type": "partial", "ms": 36031, "text": "why divide"}
+{"type": "partial", "ms": 36206, "text": "why divide the"}
+{"type": "partial", "ms": 36535, "text": "why divide the dot"}
+{"type": "partial", "ms": 36677, "text": "why divide the dot product"}
+{"type": "partial", "ms": 36991, "text": "why divide the dot product by"}
+{"type": "partial", "ms": 37145, "text": "why divide the dot product by the"}
+{"type": "partial", "ms": 37323, "text": "why divide the dot product by the squ"}
+{"type": "partial", "ms": 37474, "text": "why divide the dot product by the square"}
+{"type": "partial", "ms": 37812, "text": "why divide the dot product by the square root"}
+{"type": "partial", "ms": 37953, "text": "why divide the dot product by the square root of the"}
+{"type": "partial", "ms": 38275, "text": "why divide the dot product by the square root of the key"}
+{"type": "partial", "ms": 38435, "text": "why divide the dot product by the square root of the key dimens"}
+{"type": "partial", "ms": 38746, "text": "why divide the dot product by the square root of the key dimension"}
+{"type": "transcript", "ms": 39392, "text": "why divide the dot product by the square root of the key dimension", "endpoint": "native", "since_voice_ms": 764}
+{"type": "delta", "ms": 43326, "text": "Because if the query and key entries have roughly unit variance, their dot product over d dimensions has variance d, so its", "turn_ms": 3934}
+{"type": "delta", "ms": 43428, "text": " standard deviation is the square root of d. Dividing by that square root rescales the logits back to unit variance, keeping softmax from saturating into", "turn_ms": 4036}
+{"type": "delta", "ms": 43539, "text": " a near one-hot distribution with vanishing gradients.", "turn_ms": 4147}
+{"type": "speech_buffer", "ms": 43647, "turn_ms": 4255}
+{"type": "answered", "ms": 63459, "turn_ms": 24067}

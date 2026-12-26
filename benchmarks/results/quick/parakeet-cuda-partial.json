@@ -1,0 +1,26 @@
+[
+  {
+    "text": "Poor Alice",
+    "first_ms": 1582.8740000000835,
+    "flush_ms": 1702.1454540008563,
+    "compute_s": 4.525126498000645,
+    "audio_s": 1.74,
+    "clip": "260-123440-0001",
+    "kind": "human",
+    "ref": "POOR ALICE",
+    "words": 2,
+    "errors": 0
+  },
+  {
+    "text": "Goliath makes another discovery",
+    "first_ms": 1514.9458600000798,
+    "flush_ms": 2837.4785810001413,
+    "compute_s": 10.40730226999949,
+    "audio_s": 3.025,
+    "clip": "6930-76324-0000",
+    "kind": "human",
+    "ref": "GOLIATH MAKES ANOTHER DISCOVERY",
+    "words": 4,
+    "errors": 0
+  }
+]

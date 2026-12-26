@@ -1,0 +1,228 @@
+{
+  "model": "opencode-go/deepseek-v4.1-flash#low",
+  "cli_ms": [
+    255,
+    245,
+    237
+  ],
+  "sessions": [
+    {
+      "open_ms": 499,
+      "turns": [
+        {
+          "question": 0,
+          "ack": 246,
+          "execution.started": 307,
+          "execution.started_server": 233,
+          "step.started": 4143,
+          "step.started_server": 4128,
+          "model": {
+            "id": "deepseek-v4.1-flash",
+            "providerID": "opencode-go",
+            "variant": "low"
+          },
+          "step.first-token": 4143,
+          "step.first-token_server": 4133,
+          "reasoning.started": 4143,
+          "reasoning.started_server": 4138,
+          "text.started": 4152,
+          "text.started_server": 4146,
+          "text.delta": 4271,
+          "text.delta_server": 4233,
+          "phrase_ms": 4271,
+          "step.ended": 4272,
+          "step.ended_server": 4240,
+          "tokens": {
+            "input": 715,
+            "output": 65,
+            "reasoning": 21,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "execution.succeeded": 4272,
+          "execution.succeeded_server": 4254
+        },
+        {
+          "question": 1,
+          "ack": 242,
+          "execution.started": 301,
+          "execution.started_server": 229,
+          "step.started": 2512,
+          "step.started_server": 2488,
+          "model": {
+            "id": "deepseek-v4.1-flash",
+            "providerID": "opencode-go",
+            "variant": "low"
+          },
+          "step.first-token": 2512,
+          "step.first-token_server": 2500,
+          "reasoning.started": 2512,
+          "reasoning.started_server": 2504,
+          "text.started": 2539,
+          "text.started_server": 2535,
+          "text.delta": 2640,
+          "text.delta_server": 2638,
+          "phrase_ms": 2744,
+          "step.ended": 2976,
+          "step.ended_server": 2947,
+          "tokens": {
+            "input": 277,
+            "output": 53,
+            "reasoning": 13,
+            "cache": {
+              "read": 512,
+              "write": 0
+            }
+          },
+          "execution.succeeded": 2976,
+          "execution.succeeded_server": 2960
+        },
+        {
+          "question": 2,
+          "ack": 209,
+          "execution.started": 255,
+          "execution.started_server": 197,
+          "step.started": 4979,
+          "step.started_server": 4961,
+          "model": {
+            "id": "deepseek-v4.1-flash",
+            "providerID": "opencode-go",
+            "variant": "low"
+          },
+          "step.first-token": 4979,
+          "step.first-token_server": 4965,
+          "reasoning.started": 4979,
+          "reasoning.started_server": 4968,
+          "text.started": 4979,
+          "text.started_server": 4973,
+          "text.delta": 5079,
+          "text.delta_server": 5076,
+          "phrase_ms": 5079,
+          "step.ended": 5198,
+          "step.ended_server": 5173,
+          "tokens": {
+            "input": 82,
+            "output": 50,
+            "reasoning": 16,
+            "cache": {
+              "read": 768,
+              "write": 0
+            }
+          },
+          "execution.succeeded": 5198,
+          "execution.succeeded_server": 5184
+        }
+      ]
+    },
+    {
+      "open_ms": 1005,
+      "turns": [
+        {
+          "question": 2,
+          "ack": 250,
+          "execution.started": 312,
+          "execution.started_server": 236,
+          "step.started": 3315,
+          "step.started_server": 3301,
+          "model": {
+            "id": "deepseek-v4.1-flash",
+            "providerID": "opencode-go",
+            "variant": "low"
+          },
+          "step.first-token": 3315,
+          "step.first-token_server": 3306,
+          "reasoning.started": 3315,
+          "reasoning.started_server": 3309,
+          "text.started": 3618,
+          "text.started_server": 3613,
+          "text.delta": 3718,
+          "text.delta_server": 3716,
+          "phrase_ms": 3888,
+          "step.ended": 4211,
+          "step.ended_server": 4184,
+          "tokens": {
+            "input": 706,
+            "output": 60,
+            "reasoning": 24,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "execution.succeeded": 4211,
+          "execution.succeeded_server": 4197
+        },
+        {
+          "question": 1,
+          "ack": 249,
+          "execution.started": 295,
+          "execution.started_server": 237,
+          "step.started": 2486,
+          "step.started_server": 2471,
+          "model": {
+            "id": "deepseek-v4.1-flash",
+            "providerID": "opencode-go",
+            "variant": "low"
+          },
+          "step.first-token": 2486,
+          "step.first-token_server": 2477,
+          "reasoning.started": 2486,
+          "reasoning.started_server": 2480,
+          "text.started": 3091,
+          "text.started_server": 3086,
+          "text.delta": 3191,
+          "text.delta_server": 3162,
+          "phrase_ms": 3191,
+          "step.ended": 3191,
+          "step.ended_server": 3171,
+          "tokens": {
+            "input": 263,
+            "output": 61,
+            "reasoning": 45,
+            "cache": {
+              "read": 512,
+              "write": 0
+            }
+          },
+          "execution.succeeded": 3191,
+          "execution.succeeded_server": 3180
+        },
+        {
+          "question": 0,
+          "ack": 240,
+          "execution.started": 291,
+          "execution.started_server": 228,
+          "step.started": 2024,
+          "step.started_server": 2011,
+          "model": {
+            "id": "deepseek-v4.1-flash",
+            "providerID": "opencode-go",
+            "variant": "low"
+          },
+          "step.first-token": 2024,
+          "step.first-token_server": 2017,
+          "text.started": 2024,
+          "text.started_server": 2019,
+          "text.delta": 2124,
+          "text.delta_server": 2122,
+          "phrase_ms": 2675,
+          "step.ended": 2901,
+          "step.ended_server": 2875,
+          "tokens": {
+            "input": 341,
+            "output": 74,
+            "reasoning": 1,
+            "cache": {
+              "read": 512,
+              "write": 0
+            }
+          },
+          "execution.succeeded": 2901,
+          "execution.succeeded_server": 2887
+        }
+      ]
+    }
+  ]
+}

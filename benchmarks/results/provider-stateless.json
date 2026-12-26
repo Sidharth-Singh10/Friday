@@ -1,0 +1,26 @@
+{
+  "model": "opencode-go/deepseek-v4.1-flash#low",
+  "cli_ms": [
+    259,
+    246,
+    244
+  ],
+  "sessions": [],
+  "requests": [
+    {
+      "question": 0,
+      "complete_ms": 2870,
+      "chars": 265
+    },
+    {
+      "question": 1,
+      "complete_ms": 3648,
+      "chars": 240
+    },
+    {
+      "question": 2,
+      "complete_ms": 2874,
+      "chars": 192
+    }
+  ]
+}

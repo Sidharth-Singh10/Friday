@@ -1,0 +1,22 @@
+{"type": "ready", "ms": 28744, "model": "opencode-go/deepseek-v4.1-flash#low"}
+{"type": "listening", "ms": 29104}
+{"type": "partial", "ms": 29445, "text": "friday"}
+{"type": "partial", "ms": 30085, "text": "friday i'm"}
+{"type": "partial", "ms": 30247, "text": "friday i'm planning"}
+{"type": "partial", "ms": 30411, "text": "friday i'm planning to"}
+{"type": "partial", "ms": 30585, "text": "friday i'm planning to learn"}
+{"type": "partial", "ms": 31072, "text": "friday i'm planning to learn quantum"}
+{"type": "partial", "ms": 31386, "text": "friday i'm planning to learn quantum comput"}
+{"type": "partial", "ms": 31528, "text": "friday i'm planning to learn quantum computing"}
+{"type": "partial", "ms": 31854, "text": "friday i'm planning to learn quantum computing tomorrow"}
+{"type": "transcript", "ms": 32664, "text": "friday i'm planning to learn quantum computing tomorrow", "endpoint": "stable", "since_voice_ms": 644}
+{"type": "study_queued", "ms": 32665, "topic": "quantum computing"}
+{"type": "route", "ms": 32666, "name": "planner", "turn_ms": 2}
+{"type": "delta", "ms": 32666, "text": "I'll prepare quantum computing when we're not talking.", "turn_ms": 2}
+{"type": "speech_buffer", "ms": 32719, "turn_ms": 55}
+{"type": "answered", "ms": 35479, "turn_ms": 2815}
+{"type": "study_started", "ms": 35679, "topic": "quantum computing"}
+{"type": "study_ready", "ms": 71529, "topic": "quantum computing", "questions": 12}
+{"type": "study_audio", "ms": 71963, "intent": "q1", "verified": false}
+{"type": "study_audio", "ms": 72120, "intent": "q2", "verified": false}
+{"type": "replay_passed", "ms": 72128, "topic": "quantum computing"}

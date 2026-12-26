@@ -1,0 +1,86 @@
+[
+  {
+    "text": "OR ALICE",
+    "first_ms": 1412.4678289994336,
+    "flush_ms": 17.579702000148245,
+    "compute_s": 0.08567306599979929,
+    "audio_s": 1.74,
+    "clip": "260-123440-0001",
+    "kind": "human",
+    "ref": "POOR ALICE",
+    "words": 2,
+    "errors": 1
+  },
+  {
+    "text": "S ANOTHER DISCOVERY",
+    "first_ms": 2117.493743000159,
+    "flush_ms": 11.3448240008438,
+    "compute_s": 0.11985829500008549,
+    "audio_s": 3.025,
+    "clip": "6930-76324-0000",
+    "kind": "human",
+    "ref": "GOLIATH MAKES ANOTHER DISCOVERY",
+    "words": 4,
+    "errors": 2
+  },
+  {
+    "text": "NER THAT BETRAYED TO THE SCOUT THE UTTER CONFUSION OF THE STATE OF HIS MIND",
+    "first_ms": 2717.9478430000017,
+    "flush_ms": 15.228133000164235,
+    "compute_s": 0.266055244999734,
+    "audio_s": 6.285,
+    "clip": "1320-122617-0003",
+    "kind": "human",
+    "ref": "THERE WAS SOMETHING IN HIS AIR AND MANNER THAT BETRAYED TO THE SCOUT THE UTTER CONFUSION OF THE STATE OF HIS MIND",
+    "words": 22,
+    "errors": 8
+  },
+  {
+    "text": "O AND HIS COMPANIONS WITH THEIR FACES MUFFLED IN THEIR CLOAKS STARED RUDELY AND INSOLENTLY AT THE MOTHER THE DAUGHTER AND THE SERVANT MAID",
+    "first_ms": 1410.41285699921,
+    "flush_ms": 34.6780170002603,
+    "compute_s": 0.3841376280006443,
+    "audio_s": 8.91,
+    "clip": "5639-40744-0002",
+    "kind": "human",
+    "ref": "RODOLFO AND HIS COMPANIONS WITH THEIR FACES MUFFLED IN THEIR CLOAKS STARED RUDELY AND INSOLENTLY AT THE MOTHER THE DAUGHTER AND THE SERVANT MAID",
+    "words": 24,
+    "errors": 1
+  },
+  {
+    "text": "E THE DOCK PRODUCT BY THE SQUARE ROOT OF THE KEY DIMENSION",
+    "first_ms": 1410.6364290004421,
+    "flush_ms": 20.71213799990801,
+    "compute_s": 0.1848012150003342,
+    "audio_s": 4.08,
+    "clip": "tech-2",
+    "kind": "synthetic",
+    "ref": "Why divide the dot product by the square root of the key dimension?",
+    "words": 13,
+    "errors": 3
+  },
+  {
+    "text": "ERO POINT ZERO JUAN NOT ZERO POINT ZEROUAN",
+    "first_ms": 1710.0559119991885,
+    "flush_ms": 22.142984999845794,
+    "compute_s": 0.2222374769999078,
+    "audio_s": 4.8,
+    "clip": "tech-4",
+    "kind": "synthetic",
+    "ref": "The learning rate is zero point zero zero one, not zero point zero one.",
+    "words": 14,
+    "errors": 9
+  },
+  {
+    "text": "ULG ME TO EXPLAIN THAT WITH AN EXAMPLE",
+    "first_ms": 817.2628200007239,
+    "flush_ms": 27.377493999665603,
+    "compute_s": 0.13503086299988354,
+    "audio_s": 2.8,
+    "clip": "tech-7",
+    "kind": "synthetic",
+    "ref": "Would you like me to explain that with an example?",
+    "words": 10,
+    "errors": 3
+  }
+]

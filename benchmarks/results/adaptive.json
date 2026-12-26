@@ -1,0 +1,215 @@
+[
+  {
+    "clip": "6930-75918-0000",
+    "ref": "CONCORD RETURNED TO ITS PLACE AMIDST THE TENTS",
+    "events": [
+      {
+        "kind": "endpoint_candidate",
+        "offset_ms": 270,
+        "quiet_ms": 440
+      },
+      {
+        "kind": "transcript",
+        "offset_ms": 430,
+        "text": "comcord returned to its place amidst the tents",
+        "endpoint": "native"
+      }
+    ]
+  },
+  {
+    "clip": "6930-76324-0000",
+    "ref": "GOLIATH MAKES ANOTHER DISCOVERY",
+    "events": [
+      {
+        "kind": "transcript",
+        "offset_ms": 300,
+        "text": "goliath makes another discovery",
+        "endpoint": "stable"
+      }
+    ]
+  },
+  {
+    "clip": "6930-76324-0001",
+    "ref": "THEY WERE CERTAINLY NO NEARER THE SOLUTION OF THEIR PROBLEM",
+    "events": [
+      {
+        "kind": "endpoint_candidate",
+        "offset_ms": 490,
+        "quiet_ms": 600
+      },
+      {
+        "kind": "transcript",
+        "offset_ms": 490,
+        "text": "they were certainly no near the solution of their problem",
+        "endpoint": "native"
+      }
+    ]
+  },
+  {
+    "clip": "tech-1",
+    "ref": "Yes, that's correct.",
+    "events": [
+      {
+        "kind": "transcript",
+        "offset_ms": 300,
+        "text": "yes that's correct",
+        "endpoint": "stable"
+      }
+    ]
+  },
+  {
+    "clip": "tech-2",
+    "ref": "Why divide the dot product by the square root of the key dimension?",
+    "events": [
+      {
+        "kind": "transcript",
+        "offset_ms": 610,
+        "text": "why divide the dot product by the square root of the key dimension",
+        "endpoint": "stable"
+      }
+    ]
+  },
+  {
+    "clip": "tech-3",
+    "ref": "The transformer uses attention instead of recurrence.",
+    "events": [
+      {
+        "kind": "transcript",
+        "offset_ms": 690,
+        "text": "the transformer uses attention instead of recurrence",
+        "endpoint": "stable"
+      }
+    ]
+  },
+  {
+    "clip": "tech-4",
+    "ref": "The learning rate is zero point zero zero one, not zero point zero one.",
+    "events": [
+      {
+        "kind": "transcript",
+        "offset_ms": 690,
+        "text": "the learning rate is zero point zero one not zero point zero zero",
+        "endpoint": "stable"
+      }
+    ]
+  },
+  {
+    "clip": "tech-7",
+    "ref": "Would you like me to explain that with an example?",
+    "events": [
+      {
+        "kind": "transcript",
+        "offset_ms": 590,
+        "text": "would you like me to explain that with an example",
+        "endpoint": "stable"
+      }
+    ]
+  },
+  {
+    "clip": "ask-correction-150",
+    "ref": "Why use multiple attention heads? Actually, explain the mask instead.",
+    "events": [
+      {
+        "kind": "transcript",
+        "offset_ms": 580,
+        "text": "why use multiple attention heads actually explain the mask instead",
+        "endpoint": "stable"
+      }
+    ]
+  },
+  {
+    "clip": "ask-correction-450",
+    "ref": "Why use multiple attention heads? Actually, explain the mask instead.",
+    "events": [
+      {
+        "kind": "endpoint_candidate",
+        "offset_ms": -2260,
+        "quiet_ms": 240
+      },
+      {
+        "kind": "continued",
+        "offset_ms": -1900,
+        "text": "why use multiple attention heads"
+      },
+      {
+        "kind": "endpoint_candidate",
+        "offset_ms": 300,
+        "quiet_ms": 320
+      },
+      {
+        "kind": "transcript",
+        "offset_ms": 740,
+        "text": "why use multiple attention heads actually explain the mask instead",
+        "endpoint": "native"
+      }
+    ]
+  },
+  {
+    "clip": "ask-heads",
+    "ref": "Why use multiple attention heads?",
+    "events": [
+      {
+        "kind": "endpoint_candidate",
+        "offset_ms": 230,
+        "quiet_ms": 240
+      },
+      {
+        "kind": "transcript",
+        "offset_ms": 590,
+        "text": "why use multiple attention heads",
+        "endpoint": "native"
+      }
+    ]
+  },
+  {
+    "clip": "ask-mask",
+    "ref": "Why do we mask future tokens?",
+    "events": [
+      {
+        "kind": "endpoint_candidate",
+        "offset_ms": 160,
+        "quiet_ms": 160
+      },
+      {
+        "kind": "transcript",
+        "offset_ms": 600,
+        "text": "why do we mast future tokens",
+        "endpoint": "native"
+      }
+    ]
+  },
+  {
+    "clip": "ask-negative",
+    "ref": "Why should we not mask future tokens?",
+    "events": [
+      {
+        "kind": "endpoint_candidate",
+        "offset_ms": 180,
+        "quiet_ms": 180
+      },
+      {
+        "kind": "transcript",
+        "offset_ms": 600,
+        "text": "why should we not mask future tokens",
+        "endpoint": "native"
+      }
+    ]
+  },
+  {
+    "clip": "ask-scale",
+    "ref": "Why divide the dot product by the square root of the key dimension?",
+    "events": [
+      {
+        "kind": "endpoint_candidate",
+        "offset_ms": 320,
+        "quiet_ms": 320
+      },
+      {
+        "kind": "transcript",
+        "offset_ms": 600,
+        "text": "why divide the dot product by the square root of the key dimension",
+        "endpoint": "native"
+      }
+    ]
+  }
+]

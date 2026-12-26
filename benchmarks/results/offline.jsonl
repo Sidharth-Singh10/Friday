@@ -1,0 +1,23 @@
+{"type": "loading", "ms": 3}
+{"type": "ready", "ms": 27663, "model": "opencode-go/deepseek-v4.1-flash#low"}
+{"type": "listening", "ms": 27826}
+{"type": "partial", "ms": 28200, "text": "why"}
+{"type": "partial", "ms": 28547, "text": "why divide"}
+{"type": "partial", "ms": 28711, "text": "why divide the"}
+{"type": "partial", "ms": 29033, "text": "why divide the dot"}
+{"type": "partial", "ms": 29183, "text": "why divide the dot product"}
+{"type": "partial", "ms": 29481, "text": "why divide the dot product by"}
+{"type": "partial", "ms": 29640, "text": "why divide the dot product by the"}
+{"type": "partial", "ms": 29801, "text": "why divide the dot product by the squ"}
+{"type": "partial", "ms": 29959, "text": "why divide the dot product by the square"}
+{"type": "partial", "ms": 30284, "text": "why divide the dot product by the square root"}
+{"type": "partial", "ms": 30446, "text": "why divide the dot product by the square root of the"}
+{"type": "partial", "ms": 30762, "text": "why divide the dot product by the square root of the key"}
+{"type": "partial", "ms": 30929, "text": "why divide the dot product by the square root of the key dimens"}
+{"type": "partial", "ms": 31241, "text": "why divide the dot product by the square root of the key dimension"}
+{"type": "transcript", "ms": 31745, "text": "why divide the dot product by the square root of the key dimension", "endpoint": "stable", "since_voice_ms": 619}
+{"type": "candidate", "ms": 31746, "intent": "scale", "score": 0.992, "direct": true, "preloaded": true, "reference": "Eq. 1, final paragraph and footnote 4", "source": "https://arxiv.org/pdf/1706.03762v7#page=4"}
+{"type": "route", "ms": 31746, "name": "cached", "turn_ms": 2}
+{"type": "delta", "ms": 31747, "text": "Larger key dimensions can make dot products so large that softmax gives tiny gradients. Dividing by the square root of the key dimension keeps the scores on a more consistent scale.", "turn_ms": 2}
+{"type": "speech_buffer", "ms": 31747, "turn_ms": 2}
+{"type": "answered", "ms": 42393, "turn_ms": 10648}

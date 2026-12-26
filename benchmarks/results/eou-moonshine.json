@@ -1,0 +1,497 @@
+{
+  "mode": "moonshine",
+  "rows": [
+    {
+      "clip": "6930-75918-0000",
+      "ref": "CONCORD RETURNED TO ITS PLACE AMIDST THE TENTS",
+      "text": "Concord returned to its place amidst the tents. <EOU>",
+      "errors": 0,
+      "words": 8,
+      "onset_ms": 120,
+      "offset_ms": 3510,
+      "first_ms": 1260.9,
+      "eou_ms": [
+        507.1
+      ],
+      "audio_s": 3.505,
+      "processed_ms": 3840.0,
+      "compute_ms": 785.415316000126,
+      "step_ms": [
+        0.20888400001695118,
+        0.17743999990216253,
+        0.1760060000606245,
+        3.425943000024745,
+        0.1789680000001681,
+        0.16866400005710602,
+        0.17040499994891434,
+        100.90535800009093,
+        0.8568670000386192,
+        0.8266450000746772,
+        0.87610200000654,
+        146.16060299999845,
+        1.3915639999595442,
+        1.4486110000007102,
+        1.5363219999926514,
+        167.18583800002307,
+        0.16903199991702422,
+        1.9020319999754065,
+        2.0970909999959986,
+        173.02863500003696,
+        0.18299799990018073,
+        2.547175000017887,
+        2.6969450000251527,
+        177.09718800006158
+      ],
+      "partials": [
+        [
+          1380.9,
+          "Connor,"
+        ],
+        [
+          2066.2,
+          "Concord, which turned?"
+        ],
+        [
+          2727.2,
+          "Concord returned to its place,"
+        ],
+        [
+          3373.0,
+          "Concord returned to its place amidst the."
+        ],
+        [
+          4017.1,
+          "Concord returned to its place amidst the tents. <EOU>"
+        ]
+      ]
+    },
+    {
+      "clip": "6930-76324-0000",
+      "ref": "GOLIATH MAKES ANOTHER DISCOVERY",
+      "text": "Goliath makes another discovery. <EOU>",
+      "errors": 0,
+      "words": 4,
+      "onset_ms": 160,
+      "offset_ms": 3000,
+      "first_ms": 1240.9,
+      "eou_ms": [
+        337.1
+      ],
+      "audio_s": 3.025,
+      "processed_ms": 3200.0,
+      "compute_ms": 536.8022580003071,
+      "step_ms": [
+        0.20373899997139233,
+        0.17223099996499514,
+        0.17286800004967517,
+        3.7068220000264773,
+        0.1934850000679944,
+        0.17803000002913905,
+        0.17793300003177137,
+        120.92099200003759,
+        0.9367559999873265,
+        0.919122000027528,
+        1.1117530000319675,
+        115.21598499996344,
+        1.4980639999748746,
+        1.69570500008831,
+        1.7304689999946277,
+        144.24228899997615,
+        1.9564230000241878,
+        2.4124210000309176,
+        2.3068699999839737,
+        137.05030100004478
+      ],
+      "partials": [
+        [
+          1400.9,
+          "Goliath,"
+        ],
+        [
+          2035.2,
+          "Goliath makes,"
+        ],
+        [
+          2704.2,
+          "Goliath makes another discussion."
+        ],
+        [
+          3337.1,
+          "Goliath makes another discovery. <EOU>"
+        ]
+      ]
+    },
+    {
+      "clip": "6930-76324-0001",
+      "ref": "THEY WERE CERTAINLY NO NEARER THE SOLUTION OF THEIR PROBLEM",
+      "text": "There were certainly no near the solution of their problem. <EOU>",
+      "errors": 2,
+      "words": 10,
+      "onset_ms": 0,
+      "offset_ms": 3190,
+      "first_ms": 1392.7,
+      "eou_ms": [
+        803.5
+      ],
+      "audio_s": 3.2,
+      "processed_ms": 3840.0,
+      "compute_ms": 927.1487790000492,
+      "step_ms": [
+        0.24774899998192268,
+        0.17334599999685452,
+        0.17275999994126323,
+        48.184151999976166,
+        0.6139050000228963,
+        0.5686639999566978,
+        0.5944270000100005,
+        112.67057099996691,
+        1.1289500000657426,
+        1.140521000024819,
+        1.3338380000504912,
+        168.72104900005525,
+        0.1620979999188421,
+        1.4972579999721347,
+        1.9382209999321276,
+        148.47420500007047,
+        2.320956000062324,
+        2.5604820000353357,
+        2.396372000021074,
+        272.88882099992406,
+        0.17947100002402294,
+        2.8270970000221496,
+        2.8861670000424056,
+        153.46769899997525
+      ],
+      "partials": [
+        [
+          1392.7,
+          "They were certainly."
+        ],
+        [
+          2088.7,
+          "There were certainly no near."
+        ],
+        [
+          2708.5,
+          "There were certainly no near the solution."
+        ],
+        [
+          3472.9,
+          "There were certainly no near the solution of their problems."
+        ],
+        [
+          3993.5,
+          "There were certainly no near the solution of their problem. <EOU>"
+        ]
+      ]
+    },
+    {
+      "clip": "tech-1",
+      "ref": "Yes, that's correct.",
+      "text": "Yes, that's correct. <EOU>",
+      "errors": 0,
+      "words": 3,
+      "onset_ms": 120,
+      "offset_ms": 1200,
+      "first_ms": 594.9,
+      "eou_ms": [
+        778.4
+      ],
+      "audio_s": 1.92,
+      "processed_ms": 1920.0,
+      "compute_ms": 291.28930699971534,
+      "step_ms": [
+        0.20230199993420683,
+        0.15310599997064855,
+        0.15200899997580564,
+        74.88332499997341,
+        0.6025779999845327,
+        0.6048089999239892,
+        0.5856079999375652,
+        152.53615100004936,
+        1.0079939999059206,
+        1.040485000089575,
+        1.1090949999470467,
+        58.41184500002328
+      ],
+      "partials": [
+        [
+          714.9,
+          "Yes."
+        ],
+        [
+          1432.5,
+          "Yes, that's correct."
+        ],
+        [
+          1978.4,
+          "Yes, that's correct. <EOU>"
+        ]
+      ]
+    },
+    {
+      "clip": "tech-2",
+      "ref": "Why divide the dot product by the square root of the key dimension?",
+      "text": "Why divide the dot product by the square root of the key dimension? <EOU>",
+      "errors": 0,
+      "words": 13,
+      "onset_ms": 130,
+      "offset_ms": 3450,
+      "first_ms": 583.6,
+      "eou_ms": [
+        573.1
+      ],
+      "audio_s": 4.08,
+      "processed_ms": 4160.0,
+      "compute_ms": 890.6592040000305,
+      "step_ms": [
+        0.17496100008429494,
+        0.15337499996803672,
+        0.1510800000232848,
+        73.63343399993028,
+        0.6068349999850398,
+        0.5867270000408098,
+        0.5722949999835691,
+        111.47259799997755,
+        1.0752739999588812,
+        1.1423099999774422,
+        1.2079289999746834,
+        114.13334899998517,
+        1.5594139999848267,
+        1.946046000057322,
+        1.9159539999691333,
+        212.48887299998387,
+        0.1713620000600713,
+        2.2741039999800705,
+        2.3679710000124032,
+        170.40028700000676,
+        0.17610500003684137,
+        2.888118999976541,
+        2.88303199999973,
+        183.09877800004415,
+        0.16482199998790747,
+        3.4141700000418496
+      ],
+      "partials": [
+        [
+          713.6,
+          "What?"
+        ],
+        [
+          1391.5,
+          "Why divide the"
+        ],
+        [
+          2034.1,
+          "Why divide the dot product?"
+        ],
+        [
+          2772.5,
+          "Why divide the dot product by the square root of 0?"
+        ],
+        [
+          3370.4,
+          "Why divide the dot product by the square root of the cube?"
+        ],
+        [
+          4023.1,
+          "Why divide the dot product by the square root of the key dimension? <EOU>"
+        ]
+      ]
+    },
+    {
+      "clip": "tech-3",
+      "ref": "The transformer uses attention instead of recurrence.",
+      "text": "The transformer uses attention instead of recurrence. <EOU>",
+      "errors": 0,
+      "words": 7,
+      "onset_ms": 160,
+      "offset_ms": 2750,
+      "first_ms": 552.7,
+      "eou_ms": [
+        615.1
+      ],
+      "audio_s": 3.28,
+      "processed_ms": 3360.0,
+      "compute_ms": 723.6744440003804,
+      "step_ms": [
+        0.20685700008016283,
+        0.17890000003717432,
+        0.17811199995776406,
+        72.74734800000715,
+        0.6060700000034558,
+        0.5943590000470067,
+        0.57771199999479,
+        140.92592300005435,
+        1.0642649999681453,
+        1.0626329999467998,
+        1.0788560000491998,
+        135.01128900009007,
+        1.599428999952579,
+        1.8632960000104504,
+        1.8595320000258653,
+        193.9897680000513,
+        0.1705949999859513,
+        2.1751960000528925,
+        2.5377480000088326,
+        165.07310200006486,
+        0.17345399999157962
+      ],
+      "partials": [
+        [
+          712.7,
+          "The."
+        ],
+        [
+          1420.9,
+          "The transformer, yeah."
+        ],
+        [
+          2055.0,
+          "The transformer uses attention,"
+        ],
+        [
+          2754.0,
+          "The transformer uses attention instead of refreshing."
+        ],
+        [
+          3365.1,
+          "The transformer uses attention instead of recurrence. <EOU>"
+        ]
+      ]
+    },
+    {
+      "clip": "tech-4",
+      "ref": "The learning rate is zero point zero zero one, not zero point zero one.",
+      "text": "The learning rate is 0.01, not 0.01. <EOU>",
+      "errors": 9,
+      "words": 14,
+      "onset_ms": 140,
+      "offset_ms": 4210,
+      "first_ms": 577.2,
+      "eou_ms": [
+        1021.6
+      ],
+      "audio_s": 4.8,
+      "processed_ms": 5120.0,
+      "compute_ms": 1184.9221540001054,
+      "step_ms": [
+        0.25364600003285886,
+        0.20285599998715043,
+        0.20856000003277586,
+        77.1561980000115,
+        0.6045200000244222,
+        0.5770820000634558,
+        0.5863169999429374,
+        115.13289399999849,
+        1.0758280000118248,
+        1.0925370000904877,
+        1.3352299999951356,
+        146.35824200001935,
+        1.6341799999963769,
+        1.9391850000829436,
+        1.8112100000280407,
+        190.32586000002993,
+        0.19472899998618232,
+        2.3051869999335395,
+        2.6707289999876593,
+        106.50069500002246,
+        2.5214140000571206,
+        2.7045869999255956,
+        2.788855999938278,
+        249.38934299996163,
+        0.200879999965764,
+        3.5881500000414235,
+        3.5611969999536086,
+        144.19698399990466,
+        4.011450000007244,
+        4.131495000024188,
+        4.232689999980721,
+        111.62942300006762
+      ],
+      "partials": [
+        [
+          717.2,
+          "The."
+        ],
+        [
+          1395.1,
+          "The learning rate,"
+        ],
+        [
+          2066.4,
+          "The learning rate is zero point."
+        ],
+        [
+          2750.3,
+          "The learning rate is 0.01."
+        ],
+        [
+          4089.4,
+          "The learning rate is 0.01, not 0.01."
+        ],
+        [
+          5231.6,
+          "The learning rate is 0.01, not 0.01. <EOU>"
+        ]
+      ]
+    },
+    {
+      "clip": "tech-7",
+      "ref": "Would you like me to explain that with an example?",
+      "text": "Would you like me to explain that with an example? <EOU>",
+      "errors": 0,
+      "words": 10,
+      "onset_ms": 150,
+      "offset_ms": 2170,
+      "first_ms": 566.4,
+      "eou_ms": [
+        486.9
+      ],
+      "audio_s": 2.8,
+      "processed_ms": 2880.0,
+      "compute_ms": 514.6702430001824,
+      "step_ms": [
+        0.223869000024024,
+        0.18665699997200136,
+        0.17933200001607474,
+        76.36863499999436,
+        0.643061999994643,
+        0.5934920000072452,
+        0.5829250000033426,
+        165.06345600009809,
+        0.1727110000047105,
+        1.0604130000047007,
+        1.1434489999828656,
+        163.35405699999228,
+        0.17521999996006343,
+        1.6381500000761662,
+        2.016778999973212,
+        96.90006400001039,
+        2.1079000000554515,
+        2.2600720000127694
+      ],
+      "partials": [
+        [
+          716.4,
+          "Which?"
+        ],
+        [
+          1445.1,
+          "Would you like me to explain?"
+        ],
+        [
+          2083.4,
+          "Would you like me to explain that with an example?"
+        ],
+        [
+          2656.9,
+          "Would you like me to explain that with an example? <EOU>"
+        ]
+      ]
+    }
+  ],
+  "tts_first_ms": [],
+  "torch_peak_mib": 0,
+  "device_used_mib": 0
+}

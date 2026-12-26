@@ -1,0 +1,62 @@
+[
+  {
+    "text": "Poor Alice",
+    "first_ms": 1521.5222430000722,
+    "flush_ms": 444.7503820001657,
+    "compute_s": 1.7344909849998658,
+    "audio_s": 1.74,
+    "clip": "260-123440-0001",
+    "kind": "human",
+    "ref": "POOR ALICE",
+    "words": 2,
+    "errors": 0
+  },
+  {
+    "text": "Goliath makes another discovery",
+    "first_ms": 1220.1574719998462,
+    "flush_ms": 463.1205719997524,
+    "compute_s": 3.3012032220003675,
+    "audio_s": 3.025,
+    "clip": "6930-76324-0000",
+    "kind": "human",
+    "ref": "GOLIATH MAKES ANOTHER DISCOVERY",
+    "words": 4,
+    "errors": 0
+  },
+  {
+    "text": "There was something in his air and manner that betrayed to the scout the utter confusion of the state of his mind",
+    "first_ms": 938.9511329998641,
+    "flush_ms": 446.0764899995411,
+    "compute_s": 6.794977449999351,
+    "audio_s": 6.285,
+    "clip": "1320-122617-0003",
+    "kind": "human",
+    "ref": "THERE WAS SOMETHING IN HIS AIR AND MANNER THAT BETRAYED TO THE SCOUT THE UTTER CONFUSION OF THE STATE OF HIS MIND",
+    "words": 22,
+    "errors": 0
+  },
+  {
+    "text": "Rodolfo and his companions with their faces muffled and their cloaks stared rudely and insolently at the mother, the daughter, and the servant maid",
+    "first_ms": 1245.3487590006262,
+    "flush_ms": 447.53867800045555,
+    "compute_s": 9.35429776500041,
+    "audio_s": 8.91,
+    "clip": "5639-40744-0002",
+    "kind": "human",
+    "ref": "RODOLFO AND HIS COMPANIONS WITH THEIR FACES MUFFLED IN THEIR CLOAKS STARED RUDELY AND INSOLENTLY AT THE MOTHER THE DAUGHTER AND THE SERVANT MAID",
+    "words": 24,
+    "errors": 1
+  },
+  {
+    "text": "Y divide the dot product by the square root of the key dimension",
+    "first_ms": 1142.4817139995866,
+    "flush_ms": 450.8561529992221,
+    "compute_s": 4.277847678999933,
+    "audio_s": 4.08,
+    "clip": "tech-2",
+    "kind": "synthetic",
+    "ref": "Why divide the dot product by the square root of the key dimension?",
+    "words": 13,
+    "errors": 1
+  }
+]

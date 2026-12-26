@@ -1,0 +1,7 @@
+{
+  "gpu_delta_mib": 416,
+  "tts_runs": 131,
+  "tts_first_ms": 4.524471999502566,
+  "stt_mib": 0,
+  "tts_first_p95_ms": 5.308235000029526
+}

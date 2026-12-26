@@ -1,0 +1,746 @@
+[
+  {
+    "question": "why divide the dot product by the square root of the key dimension",
+    "expected": "scale",
+    "candidate": "scale",
+    "score": 0.992,
+    "ms": 10.7,
+    "playback": "scale"
+  },
+  {
+    "question": "why do we scale the dot products in attention",
+    "expected": "scale",
+    "candidate": "scale",
+    "score": 0.989,
+    "ms": 8.08,
+    "playback": "scale"
+  },
+  {
+    "question": "why divide by the square root of the key dimension",
+    "expected": "scale",
+    "candidate": "scale",
+    "score": 0.992,
+    "ms": 8.36,
+    "playback": "scale"
+  },
+  {
+    "question": "why does scaled dot product attention use a square root",
+    "expected": "scale",
+    "candidate": "scale",
+    "score": 0.988,
+    "ms": 8.3,
+    "playback": "scale"
+  },
+  {
+    "question": "why are attention scores scaled before softmax",
+    "expected": "scale",
+    "candidate": "scale",
+    "score": 0.989,
+    "ms": 8.36,
+    "playback": "scale"
+  },
+  {
+    "question": "what is scaled dot product attention",
+    "expected": "formula",
+    "candidate": "formula",
+    "score": 0.992,
+    "ms": 7.65,
+    "playback": "formula"
+  },
+  {
+    "question": "how does scaled dot product attention work",
+    "expected": "formula",
+    "candidate": "formula",
+    "score": 0.991,
+    "ms": 9.24,
+    "playback": "formula"
+  },
+  {
+    "question": "what is the formula for scaled dot product attention",
+    "expected": "formula",
+    "candidate": "formula",
+    "score": 0.99,
+    "ms": 9.4,
+    "playback": "formula"
+  },
+  {
+    "question": "explain scaled dot product attention",
+    "expected": "formula",
+    "candidate": "formula",
+    "score": 0.988,
+    "ms": 7.34,
+    "playback": "formula"
+  },
+  {
+    "question": "what is the variance of the query key dot product",
+    "expected": "variance",
+    "candidate": "variance",
+    "score": 0.989,
+    "ms": 9.41,
+    "playback": "variance"
+  },
+  {
+    "question": "how does the variance of the dot product grow with the key dimension",
+    "expected": "variance",
+    "candidate": "variance",
+    "score": 0.993,
+    "ms": 10.99,
+    "playback": "variance"
+  },
+  {
+    "question": "what assumptions explain the variance of attention dot products",
+    "expected": "variance",
+    "candidate": "variance",
+    "score": 0.991,
+    "ms": 9.27,
+    "playback": "variance"
+  },
+  {
+    "question": "how does additive attention differ from dot product attention",
+    "expected": "additive",
+    "candidate": "additive",
+    "score": 0.991,
+    "ms": 9.56,
+    "playback": "additive"
+  },
+  {
+    "question": "what is the difference between additive and dot product attention",
+    "expected": "additive",
+    "candidate": "additive",
+    "score": 0.992,
+    "ms": 10.54,
+    "playback": "additive"
+  },
+  {
+    "question": "compare additive attention and dot product attention",
+    "expected": "additive",
+    "candidate": "additive",
+    "score": 0.99,
+    "ms": 8.84,
+    "playback": "additive"
+  },
+  {
+    "question": "why use multiple attention heads",
+    "expected": "heads",
+    "candidate": "heads",
+    "score": 0.989,
+    "ms": 7.84,
+    "playback": "heads"
+  },
+  {
+    "question": "why do transformers use multiple attention heads",
+    "expected": "heads",
+    "candidate": "heads",
+    "score": 0.992,
+    "ms": 8.64,
+    "playback": "heads"
+  },
+  {
+    "question": "why would a single attention head be limiting",
+    "expected": "heads",
+    "candidate": "heads",
+    "score": 0.989,
+    "ms": 9.22,
+    "playback": "heads"
+  },
+  {
+    "question": "why use multi head attention instead of a single head",
+    "expected": "heads",
+    "candidate": "heads",
+    "score": 0.993,
+    "ms": 9.68,
+    "playback": "heads"
+  },
+  {
+    "question": "how are attention heads combined",
+    "expected": "combine",
+    "candidate": "combine",
+    "score": 0.991,
+    "ms": 8.57,
+    "playback": "combine"
+  },
+  {
+    "question": "how does multi head attention work",
+    "expected": "combine",
+    "candidate": "combine",
+    "score": 0.993,
+    "ms": 8.94,
+    "playback": "combine"
+  },
+  {
+    "question": "what happens to the outputs of the attention heads",
+    "expected": "combine",
+    "candidate": "combine",
+    "score": 0.991,
+    "ms": 10.6,
+    "playback": "combine"
+  },
+  {
+    "question": "how many attention heads did the original transformer use",
+    "expected": "head-size",
+    "candidate": "head-size",
+    "score": 0.993,
+    "ms": 10.75,
+    "playback": "head-size"
+  },
+  {
+    "question": "what was the dimension of each head in the base transformer",
+    "expected": "head-size",
+    "candidate": "head-size",
+    "score": 0.993,
+    "ms": 12.26,
+    "playback": "head-size"
+  },
+  {
+    "question": "how many heads are in the base transformer",
+    "expected": "head-size",
+    "candidate": "head-size",
+    "score": 0.991,
+    "ms": 11.0,
+    "playback": "head-size"
+  },
+  {
+    "question": "why do we mask future tokens",
+    "expected": "mask",
+    "candidate": "mask",
+    "score": 0.992,
+    "ms": 9.51,
+    "playback": "mask"
+  },
+  {
+    "question": "why mask future tokens",
+    "expected": "mask",
+    "candidate": "mask",
+    "score": 0.991,
+    "ms": 10.54,
+    "playback": "mask"
+  },
+  {
+    "question": "why does the decoder use a causal mask",
+    "expected": "mask",
+    "candidate": "mask",
+    "score": 0.991,
+    "ms": 10.16,
+    "playback": "mask"
+  },
+  {
+    "question": "how does masked decoder self attention work",
+    "expected": "mask",
+    "candidate": "mask",
+    "score": 0.991,
+    "ms": 9.17,
+    "playback": "mask"
+  },
+  {
+    "question": "what is causal masking in the transformer decoder",
+    "expected": "mask",
+    "candidate": "mask",
+    "score": 0.993,
+    "ms": 9.93,
+    "playback": "mask"
+  },
+  {
+    "question": "how does encoder decoder attention work",
+    "expected": "cross",
+    "candidate": "cross",
+    "score": 0.993,
+    "ms": 8.76,
+    "playback": "cross"
+  },
+  {
+    "question": "where do the queries keys and values come from in cross attention",
+    "expected": "cross",
+    "candidate": "cross",
+    "score": 0.99,
+    "ms": 10.6,
+    "playback": "cross"
+  },
+  {
+    "question": "how does the transformer decoder attend to the encoder",
+    "expected": "cross",
+    "candidate": "cross",
+    "score": 0.993,
+    "ms": 11.59,
+    "playback": "cross"
+  },
+  {
+    "question": "how does encoder self attention work",
+    "expected": "encoder",
+    "candidate": "encoder",
+    "score": 0.992,
+    "ms": 8.31,
+    "playback": "encoder"
+  },
+  {
+    "question": "which positions can the transformer encoder attend to",
+    "expected": "encoder",
+    "candidate": "encoder",
+    "score": 0.991,
+    "ms": 9.71,
+    "playback": "encoder"
+  },
+  {
+    "question": "where do the keys and values come from in encoder self attention",
+    "expected": "encoder",
+    "candidate": "encoder",
+    "score": 0.992,
+    "ms": 9.82,
+    "playback": "encoder"
+  },
+  {
+    "question": "how does the position wise feed forward network work",
+    "expected": "feedforward",
+    "candidate": "feedforward",
+    "score": 0.991,
+    "ms": 8.17,
+    "playback": "feedforward"
+  },
+  {
+    "question": "what does position wise mean in the transformer feed forward network",
+    "expected": "feedforward",
+    "candidate": "feedforward",
+    "score": 0.993,
+    "ms": 9.37,
+    "playback": "feedforward"
+  },
+  {
+    "question": "does the transformer feed forward network share weights across positions",
+    "expected": "feedforward",
+    "candidate": "feedforward",
+    "score": 0.992,
+    "ms": 9.24,
+    "playback": "feedforward"
+  },
+  {
+    "question": "which weights are shared in the original transformer embedding layers",
+    "expected": "embeddings",
+    "candidate": "embeddings",
+    "score": 0.993,
+    "ms": 10.5,
+    "playback": "embeddings"
+  },
+  {
+    "question": "how does weight tying work in the original transformer",
+    "expected": "embeddings",
+    "candidate": "embeddings",
+    "score": 0.992,
+    "ms": 9.33,
+    "playback": "embeddings"
+  },
+  {
+    "question": "does the original transformer share input and output embeddings",
+    "expected": "embeddings",
+    "candidate": "embeddings",
+    "score": 0.992,
+    "ms": 10.71,
+    "playback": "embeddings"
+  },
+  {
+    "question": "why do transformers need positional encoding",
+    "expected": "position",
+    "candidate": "position",
+    "score": 0.993,
+    "ms": 8.61,
+    "playback": "position"
+  },
+  {
+    "question": "why add positional encodings to embeddings",
+    "expected": "position",
+    "candidate": "position",
+    "score": 0.993,
+    "ms": 10.49,
+    "playback": "position"
+  },
+  {
+    "question": "how does the original transformer know the order of tokens",
+    "expected": "position",
+    "candidate": "position",
+    "score": 0.992,
+    "ms": 11.37,
+    "playback": "position"
+  },
+  {
+    "question": "why did the transformer use sine and cosine for positional encoding",
+    "expected": "sinusoidal",
+    "candidate": "sinusoidal",
+    "score": 0.994,
+    "ms": 13.91,
+    "playback": "sinusoidal"
+  },
+  {
+    "question": "why use sinusoidal instead of learned positional embeddings",
+    "expected": "sinusoidal",
+    "candidate": "sinusoidal",
+    "score": 0.991,
+    "ms": 12.24,
+    "playback": "sinusoidal"
+  },
+  {
+    "question": "why did the authors choose sinusoidal positional encodings",
+    "expected": "sinusoidal",
+    "candidate": "sinusoidal",
+    "score": 0.992,
+    "ms": 11.61,
+    "playback": "sinusoidal"
+  },
+  {
+    "question": "Hey Friday, why use multiple attention heads?",
+    "expected": "heads",
+    "candidate": "heads",
+    "score": 0.989,
+    "ms": 8.39,
+    "playback": "heads"
+  },
+  {
+    "question": "Could you please tell me why do we mask future tokens?",
+    "expected": "mask",
+    "candidate": "mask",
+    "score": 0.992,
+    "ms": 9.92,
+    "playback": "mask"
+  },
+  {
+    "question": "Please explain scaled dot-product attention.",
+    "expected": "formula",
+    "candidate": "formula",
+    "score": 0.988,
+    "ms": 9.49,
+    "playback": "formula"
+  },
+  {
+    "question": "Can you compare additive attention and dot-product attention?",
+    "expected": "additive",
+    "candidate": "additive",
+    "score": 0.99,
+    "ms": 9.55,
+    "playback": "additive"
+  },
+  {
+    "question": "How does encoder-decoder attention work, please?",
+    "expected": "cross",
+    "candidate": "cross",
+    "score": 0.993,
+    "ms": 10.16,
+    "playback": "cross"
+  },
+  {
+    "question": "Friday, could you tell me why do transformers need positional encoding?",
+    "expected": "position",
+    "candidate": "position",
+    "score": 0.993,
+    "ms": 9.56,
+    "playback": "position"
+  },
+  {
+    "question": "why divide the dot product by the square root of the key dimension instead of the dimension itself",
+    "expected": null,
+    "candidate": "scale",
+    "score": 0.967,
+    "ms": 15.22,
+    "playback": null
+  },
+  {
+    "question": "why not divide the dot product by the square root of the key dimension",
+    "expected": null,
+    "candidate": "scale",
+    "score": 0.921,
+    "ms": 12.88,
+    "playback": null
+  },
+  {
+    "question": "why divide the dot product by the square root of the key dimension actually explain masking instead",
+    "expected": null,
+    "candidate": "scale",
+    "score": 0.853,
+    "ms": 13.04,
+    "playback": null
+  },
+  {
+    "question": "why divide the dot product by the square root of the value dimension",
+    "expected": null,
+    "candidate": "scale",
+    "score": 0.906,
+    "ms": 10.05,
+    "playback": null
+  },
+  {
+    "question": "why divide the dot product by eight",
+    "expected": null,
+    "candidate": "scale",
+    "score": 0.619,
+    "ms": 6.03,
+    "playback": null
+  },
+  {
+    "question": "what if the key dimension is sixty four",
+    "expected": null,
+    "candidate": "scale",
+    "score": 0.589,
+    "ms": 6.35,
+    "playback": null
+  },
+  {
+    "question": "derive the formula for scaled dot product attention",
+    "expected": null,
+    "candidate": "formula",
+    "score": 0.929,
+    "ms": 8.4,
+    "playback": null
+  },
+  {
+    "question": "what is the variance after scaling",
+    "expected": null,
+    "candidate": "variance",
+    "score": 0.521,
+    "ms": 5.04,
+    "playback": null
+  },
+  {
+    "question": "how does softmax work",
+    "expected": null,
+    "candidate": "scale",
+    "score": 0.59,
+    "ms": 4.59,
+    "playback": null
+  },
+  {
+    "question": "explain that denominator",
+    "expected": null,
+    "candidate": "scale",
+    "score": 0.22,
+    "ms": 5.31,
+    "playback": null
+  },
+  {
+    "question": "what time is it",
+    "expected": null,
+    "candidate": "feedforward",
+    "score": 0.081,
+    "ms": 4.87,
+    "playback": null
+  },
+  {
+    "question": "why use multiple attention heads actually explain the mask instead",
+    "expected": null,
+    "candidate": "heads",
+    "score": 0.82,
+    "ms": 8.58,
+    "playback": null
+  },
+  {
+    "question": "why should we not mask future tokens",
+    "expected": null,
+    "candidate": "mask",
+    "score": 0.963,
+    "ms": 8.55,
+    "playback": null
+  },
+  {
+    "question": "why do we mast future tokens",
+    "expected": null,
+    "candidate": "mask",
+    "score": 0.747,
+    "ms": 8.12,
+    "playback": null
+  },
+  {
+    "question": "why do we mask past tokens",
+    "expected": null,
+    "candidate": "mask",
+    "score": 0.833,
+    "ms": 7.27,
+    "playback": null
+  },
+  {
+    "question": "how many attention heads did the big transformer use",
+    "expected": null,
+    "candidate": "head-size",
+    "score": 0.85,
+    "ms": 7.5,
+    "playback": null
+  },
+  {
+    "question": "why use multiple attention heads instead of grouped query attention",
+    "expected": null,
+    "candidate": "heads",
+    "score": 0.82,
+    "ms": 7.36,
+    "playback": null
+  },
+  {
+    "question": "what is the point of multi head attention",
+    "expected": null,
+    "candidate": "heads",
+    "score": 0.923,
+    "ms": 7.0,
+    "playback": null
+  },
+  {
+    "question": "how does multi head attention work in vision transformers",
+    "expected": null,
+    "candidate": "combine",
+    "score": 0.845,
+    "ms": 8.28,
+    "playback": null
+  },
+  {
+    "question": "please explain scaled dot product attention with a numerical example",
+    "expected": null,
+    "candidate": "formula",
+    "score": 0.946,
+    "ms": 9.47,
+    "playback": null
+  },
+  {
+    "question": "how does decoder self attention work",
+    "expected": null,
+    "candidate": "mask",
+    "score": 0.865,
+    "ms": 9.46,
+    "playback": null
+  },
+  {
+    "question": "how does encoder decoder attention work without an encoder",
+    "expected": null,
+    "candidate": "cross",
+    "score": 0.946,
+    "ms": 11.46,
+    "playback": null
+  },
+  {
+    "question": "why do transformers need rotary positional encoding",
+    "expected": null,
+    "candidate": "position",
+    "score": 0.874,
+    "ms": 9.28,
+    "playback": null
+  },
+  {
+    "question": "do all transformer layers share feed forward weights",
+    "expected": null,
+    "candidate": "feedforward",
+    "score": 0.819,
+    "ms": 10.1,
+    "playback": null
+  },
+  {
+    "question": "could you tell me why not use multiple attention heads",
+    "expected": null,
+    "candidate": "heads",
+    "score": 0.929,
+    "ms": 8.14,
+    "playback": null
+  },
+  {
+    "question": "comcord returned to its place amidst the tents",
+    "expected": null,
+    "candidate": "position",
+    "score": 0.05,
+    "ms": 7.35,
+    "playback": null
+  },
+  {
+    "question": "goliath makes another discovery",
+    "expected": null,
+    "candidate": "mask",
+    "score": 0.116,
+    "ms": 5.42,
+    "playback": null
+  },
+  {
+    "question": "they were certainly no near the solution of their problem",
+    "expected": null,
+    "candidate": "head-size",
+    "score": 0.187,
+    "ms": 7.17,
+    "playback": null
+  },
+  {
+    "question": "yes that's correct",
+    "expected": null,
+    "candidate": "position",
+    "score": 0.157,
+    "ms": 5.03,
+    "playback": null
+  },
+  {
+    "question": "why divide the dot product by the square root of the key dimension",
+    "expected": "scale",
+    "candidate": "scale",
+    "score": 0.992,
+    "ms": 11.58,
+    "playback": "scale"
+  },
+  {
+    "question": "the transformer uses attention instead of recurrence",
+    "expected": null,
+    "candidate": "head-size",
+    "score": 0.635,
+    "ms": 7.12,
+    "playback": null
+  },
+  {
+    "question": "the learning rate is zero point zero one not zero point zero zero",
+    "expected": null,
+    "candidate": "formula",
+    "score": 0.228,
+    "ms": 8.51,
+    "playback": null
+  },
+  {
+    "question": "would you like me to explain that with an example",
+    "expected": null,
+    "candidate": "encoder",
+    "score": 0.261,
+    "ms": 7.69,
+    "playback": null
+  },
+  {
+    "question": "why use multiple attention heads actually explain the mask instead",
+    "expected": null,
+    "candidate": "heads",
+    "score": 0.82,
+    "ms": 10.09,
+    "playback": null
+  },
+  {
+    "question": "why use multiple attention heads actually explain the mask instead",
+    "expected": null,
+    "candidate": "heads",
+    "score": 0.82,
+    "ms": 10.41,
+    "playback": null
+  },
+  {
+    "question": "why use multiple attention heads",
+    "expected": "heads",
+    "candidate": "heads",
+    "score": 0.989,
+    "ms": 8.31,
+    "playback": "heads"
+  },
+  {
+    "question": "why do we mast future tokens",
+    "expected": null,
+    "candidate": "mask",
+    "score": 0.747,
+    "ms": 9.79,
+    "playback": null
+  },
+  {
+    "question": "why should we not mask future tokens",
+    "expected": null,
+    "candidate": "mask",
+    "score": 0.963,
+    "ms": 10.28,
+    "playback": null
+  },
+  {
+    "question": "why divide the dot product by the square root of the key dimension",
+    "expected": "scale",
+    "candidate": "scale",
+    "score": 0.992,
+    "ms": 11.35,
+    "playback": "scale"
+  }
+]

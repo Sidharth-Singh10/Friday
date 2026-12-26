@@ -1,0 +1,375 @@
+{
+  "fixtures": "/home/levi/friday/benchmarks/fixtures/followups.json",
+  "pack_entries": 14,
+  "pack_version": "3242a44eef77d4cb9882711150bb182c3c3ecb29bd812c3d59d734c11b2019c1",
+  "cases": 46,
+  "model": {
+    "target_count": 32,
+    "hit1": 21,
+    "hit1_rate": 0.65625,
+    "hit3": 26,
+    "hit3_rate": 0.8125,
+    "mrr": 0.7291666666666666,
+    "no_target_count": 14,
+    "false_positives": 0,
+    "false_positive_rate": 0.0,
+    "empty_exact": 14
+  },
+  "naive": {
+    "target_count": 32,
+    "hit1": 1,
+    "hit1_rate": 0.03125,
+    "hit3": 14,
+    "hit3_rate": 0.4375,
+    "mrr": 0.22395833333333334,
+    "no_target_count": 14,
+    "false_positives": 0,
+    "false_positive_rate": 0.0,
+    "empty_exact": 14
+  },
+  "latency": {
+    "median_ms": 26.749589500013826,
+    "p95_ms": 44.407214000784734,
+    "max_ms": 53.44654599957721,
+    "mean_ms": 28.031760913108883,
+    "study_init_ms": 570.327233000171,
+    "warmup_excluded": 1
+  },
+  "categories": {
+    "answer_followup": {
+      "target_count": 19,
+      "hit1": 12,
+      "hit3": 16,
+      "no_target_count": 0,
+      "false_positives": 0
+    },
+    "history_reference": {
+      "target_count": 6,
+      "hit1": 5,
+      "hit3": 5,
+      "no_target_count": 0,
+      "false_positives": 0
+    },
+    "return_to_topic": {
+      "target_count": 3,
+      "hit1": 3,
+      "hit3": 3,
+      "no_target_count": 0,
+      "false_positives": 0
+    },
+    "correction": {
+      "target_count": 4,
+      "hit1": 1,
+      "hit3": 2,
+      "no_target_count": 0,
+      "false_positives": 0
+    },
+    "off_topic": {
+      "target_count": 0,
+      "hit1": 0,
+      "hit3": 0,
+      "no_target_count": 6,
+      "false_positives": 0
+    },
+    "changed_intent": {
+      "target_count": 0,
+      "hit1": 0,
+      "hit3": 0,
+      "no_target_count": 8,
+      "false_positives": 0
+    }
+  },
+  "misses_top3": [
+    {
+      "id": "head-size-to-combine",
+      "category": "answer_followup",
+      "expected": "combine",
+      "predicted": [
+        "heads",
+        "encoder",
+        "embeddings"
+      ],
+      "naive_predicted": [
+        "head-size",
+        "heads"
+      ],
+      "rank": null,
+      "naive_rank": null,
+      "hit1": false,
+      "hit3": false,
+      "naive_hit1": false,
+      "naive_hit3": false,
+      "ms": 28.590400999746635,
+      "question": "how many attention heads did the original transformer use",
+      "answer": "The base Transformer used eight heads. Each head used sixty four dimensions for queries, keys and values. That's the model width of five hundred and twelve divided by eight.",
+      "recent": [],
+      "rationale": "After the count and per-head dimension, the next question is how those eight heads are combined."
+    },
+    {
+      "id": "encoder-to-position",
+      "category": "answer_followup",
+      "expected": "position",
+      "predicted": [
+        "cross",
+        "feedforward",
+        "mask"
+      ],
+      "naive_predicted": [
+        "encoder",
+        "cross",
+        "position"
+      ],
+      "rank": null,
+      "naive_rank": 3,
+      "hit1": false,
+      "hit3": false,
+      "naive_hit1": false,
+      "naive_hit3": true,
+      "ms": 27.01996800078632,
+      "question": "which positions can the transformer encoder attend to",
+      "answer": "In encoder self attention, queries, keys and values all come from the same input to the layer. Each position can attend to every position in that input, including itself.",
+      "recent": [],
+      "rationale": "The answer says every position; the next likely question is how the model knows token order at all."
+    },
+    {
+      "id": "embeddings-to-position",
+      "category": "answer_followup",
+      "expected": "position",
+      "predicted": [
+        "feedforward",
+        "encoder",
+        "cross"
+      ],
+      "naive_predicted": [
+        "embeddings",
+        "feedforward"
+      ],
+      "rank": null,
+      "naive_rank": null,
+      "hit1": false,
+      "hit3": false,
+      "naive_hit1": false,
+      "naive_hit3": false,
+      "ms": 24.535627000659588,
+      "question": "which weights are shared in the original transformer embedding layers",
+      "answer": "The original Transformer shares one weight matrix between the input embedding, the output embedding and the linear transformation just before the final softmax.",
+      "recent": [],
+      "rationale": "The answer covers token embeddings; the next likely question is why positional encodings are added to them."
+    },
+    {
+      "id": "history-position-to-sinusoidal",
+      "category": "history_reference",
+      "expected": "embeddings",
+      "predicted": [
+        "scale",
+        "cross",
+        "encoder"
+      ],
+      "naive_predicted": [],
+      "rank": null,
+      "naive_rank": null,
+      "hit1": false,
+      "hit3": false,
+      "naive_hit1": false,
+      "naive_hit3": false,
+      "ms": 38.91063899936853,
+      "question": "why sine and cosine instead of learned ones",
+      "answer": "The authors thought sine and cosine could make relative positions easier to learn and might generalize to longer sequences. Learned embeddings gave nearly identical results in their experiments.",
+      "recent": [
+        [
+          "why do transformers need positional encoding",
+          "The original Transformer has no recurrence or convolution to tell it the order of tokens. It adds a position vector to each token embedding at the start of both the encoder and the decoder."
+        ]
+      ],
+      "rationale": "The answer mentions learned embeddings; with positional encoding already covered in recent history, the next likely question is weight tying in the embedding layers."
+    },
+    {
+      "id": "correction-scale-to-variance",
+      "category": "correction",
+      "expected": "scale",
+      "predicted": [
+        "formula",
+        "additive",
+        "cross"
+      ],
+      "naive_predicted": [
+        "variance"
+      ],
+      "rank": null,
+      "naive_rank": null,
+      "hit1": false,
+      "hit3": false,
+      "naive_hit1": false,
+      "naive_hit3": false,
+      "ms": 34.41488299995399,
+      "question": "sorry, I meant what is the variance of the query key dot product",
+      "answer": "Assume independent query and key components with zero mean and unit variance. Each product has variance one, so the variance of their sum equals the key dimension.",
+      "recent": [
+        [
+          "why divide the dot product by the square root of the key dimension",
+          "Larger key dimensions can make dot products so large that softmax gives tiny gradients. Dividing by the square root of the key dimension keeps the scores on a more consistent scale."
+        ]
+      ],
+      "rationale": "The user corrects the question to ask about variance; after the answer, the next likely question is why scaling by the square root fixes it."
+    },
+    {
+      "id": "correction-position-to-sinusoidal",
+      "category": "correction",
+      "expected": "embeddings",
+      "predicted": [
+        "scale",
+        "cross",
+        "encoder"
+      ],
+      "naive_predicted": [],
+      "rank": null,
+      "naive_rank": null,
+      "hit1": false,
+      "hit3": false,
+      "naive_hit1": false,
+      "naive_hit3": false,
+      "ms": 37.490206000256876,
+      "question": "wait, why sine and cosine specifically",
+      "answer": "The authors thought sine and cosine could make relative positions easier to learn and might generalize to longer sequences. Learned embeddings gave nearly identical results in their experiments.",
+      "recent": [
+        [
+          "why do transformers need positional encoding",
+          "The original Transformer has no recurrence or convolution to tell it the order of tokens. It adds a position vector to each token embedding at the start of both the encoder and the decoder."
+        ]
+      ],
+      "rationale": "The user narrows the question to sinusoidal encoding; after the answer mentions learned embeddings, the next likely question is weight tying."
+    }
+  ],
+  "misses_top1": [
+    {
+      "id": "scale-to-variance",
+      "category": "answer_followup",
+      "expected": "variance",
+      "predicted": [
+        "formula",
+        "variance",
+        "additive"
+      ],
+      "naive_predicted": [
+        "scale",
+        "variance"
+      ],
+      "rank": 2,
+      "naive_rank": 2,
+      "hit1": false,
+      "hit3": true,
+      "naive_hit1": false,
+      "naive_hit3": true,
+      "ms": 24.67946800061327,
+      "question": "why divide the dot product by the square root of the key dimension",
+      "answer": "Larger key dimensions can make dot products so large that softmax gives tiny gradients. Dividing by the square root of the key dimension keeps the scores on a more consistent scale.",
+      "recent": [],
+      "rationale": "The answer explains large dot products and gradients; the natural next question is where the variance of the dot product comes from."
+    },
+    {
+      "id": "formula-to-additive",
+      "category": "answer_followup",
+      "expected": "additive",
+      "predicted": [
+        "scale",
+        "variance",
+        "additive"
+      ],
+      "naive_predicted": [
+        "formula",
+        "scale",
+        "additive"
+      ],
+      "rank": 3,
+      "naive_rank": 3,
+      "hit1": false,
+      "hit3": true,
+      "naive_hit1": false,
+      "naive_hit3": true,
+      "ms": 36.02020600010292,
+      "question": "what is scaled dot product attention",
+      "answer": "Take the dot product of each query with each key. Divide the scores by the square root of the key dimension, then apply softmax. The resulting weights tell you how to combine the values. Dot product is one common scoring function; additive attention is the other main option.",
+      "recent": [],
+      "rationale": "The answer explicitly contrasts dot-product scoring with additive attention, prompting how they differ."
+    },
+    {
+      "id": "combine-to-head-size",
+      "category": "answer_followup",
+      "expected": "head-size",
+      "predicted": [
+        "heads",
+        "head-size",
+        "cross"
+      ],
+      "naive_predicted": [
+        "combine",
+        "heads"
+      ],
+      "rank": 2,
+      "naive_rank": null,
+      "hit1": false,
+      "hit3": true,
+      "naive_hit1": false,
+      "naive_hit3": false,
+      "ms": 34.15354800017667,
+      "question": "how are attention heads combined",
+      "answer": "Each head uses its own learned projections of the queries, keys and values. The heads run in parallel. The model joins their outputs side by side, then applies one more learned linear projection. In the base Transformer there are eight parallel heads.",
+      "recent": [],
+      "rationale": "The answer mentions eight heads; the next likely question asks how large each head is."
+    },
+    {
+      "id": "cross-to-mask",
+      "category": "answer_followup",
+      "expected": "mask",
+      "predicted": [
+        "encoder",
+        "mask",
+        "combine"
+      ],
+      "naive_predicted": [
+        "cross"
+      ],
+      "rank": 2,
+      "naive_rank": null,
+      "hit1": false,
+      "hit3": true,
+      "naive_hit1": false,
+      "naive_hit3": false,
+      "ms": 26.47921099924133,
+      "question": "where do the queries keys and values come from in cross attention",
+      "answer": "The decoder supplies the queries. The encoder output supplies the keys and values. That lets each decoder position draw information from anywhere in the input sequence.",
+      "recent": [],
+      "rationale": "The answer focuses on the decoder; the next likely question is why decoder self-attention masks future positions."
+    },
+    {
+      "id": "correction-heads-to-head-size",
+      "category": "correction",
+      "expected": "combine",
+      "predicted": [
+        "encoder",
+        "combine",
+        "cross"
+      ],
+      "naive_predicted": [
+        "head-size"
+      ],
+      "rank": 2,
+      "naive_rank": null,
+      "hit1": false,
+      "hit3": true,
+      "naive_hit1": false,
+      "naive_hit3": false,
+      "ms": 37.46556800069811,
+      "question": "actually I meant how many heads did the base transformer use",
+      "answer": "The base Transformer used eight heads. Each head used sixty four dimensions for queries, keys and values. That's the model width of five hundred and twelve divided by eight.",
+      "recent": [
+        [
+          "why use multiple attention heads",
+          "Different heads can focus on different positions and features at the same time. A single head mixes the information into one weighted average, which can hide those distinctions."
+        ]
+      ],
+      "rationale": "The user corrects the previous question to ask head count; after the answer, the next likely question is how those heads are combined."
+    }
+  ],
+  "false_positives": []
+}

@@ -1,0 +1,496 @@
+{
+  "mode": "turns",
+  "block_ms": 160,
+  "rows": [
+    {
+      "clip": "ask-correction-150",
+      "ref": "Why use multiple attention heads? Actually, explain the mask instead.",
+      "text": "why use multiple attention heads actually explain the mask instead<EOU>",
+      "errors": 0,
+      "words": 10,
+      "onset_ms": 30,
+      "offset_ms": 4040,
+      "first_ms": 663.3,
+      "eou_ms": [
+        808.0
+      ],
+      "audio_s": 4.128125,
+      "processed_ms": 4800.0,
+      "compute_ms": 1519.3243720013925,
+      "step_ms": [
+        51.50451899999098,
+        46.97268800009624,
+        49.45282500011672,
+        53.18411100006415,
+        52.446181000050274,
+        59.40449499985334,
+        49.00427500024307,
+        57.018083999992086,
+        59.46359700010362,
+        59.53465399989,
+        52.10211499979778,
+        47.9101610003454,
+        46.26549100021293,
+        43.783538000297995,
+        52.094967999892106,
+        53.687069000261545,
+        44.94425600023533,
+        47.95003399976849,
+        51.40293600015866,
+        62.21059900008186,
+        45.99299199981033,
+        47.69594600020355,
+        51.53989099972023,
+        53.719678000106796,
+        45.78983000010339,
+        44.654770999841276,
+        49.85909900005936,
+        47.06927100005487,
+        44.805937000091944,
+        47.86036099994817
+      ],
+      "partials": [
+        [
+          693.3,
+          "why use"
+        ],
+        [
+          1019.5,
+          "why use multiple"
+        ],
+        [
+          1337.2,
+          "why use multiple attent"
+        ],
+        [
+          1499.6,
+          "why use multiple attention"
+        ],
+        [
+          1812.2,
+          "why use multiple attention heads"
+        ],
+        [
+          2452.4,
+          "why use multiple attention heads actually"
+        ],
+        [
+          3091.7,
+          "why use multiple attention heads actually explain"
+        ],
+        [
+          3262.3,
+          "why use multiple attention heads actually explain the"
+        ],
+        [
+          3568.0,
+          "why use multiple attention heads actually explain the mas"
+        ],
+        [
+          3731.8,
+          "why use multiple attention heads actually explain the mask"
+        ],
+        [
+          3894.0,
+          "why use multiple attention heads actually explain the mask inst"
+        ],
+        [
+          4046.1,
+          "why use multiple attention heads actually explain the mask instead"
+        ],
+        [
+          4848.0,
+          "why use multiple attention heads actually explain the mask instead<EOU>"
+        ]
+      ]
+    },
+    {
+      "clip": "ask-correction-450",
+      "ref": "Why use multiple attention heads? Actually, explain the mask instead.",
+      "text": "why use multiple attention heads<EOU>",
+      "errors": 5,
+      "words": 10,
+      "onset_ms": 30,
+      "offset_ms": 4340,
+      "first_ms": 657.2,
+      "eou_ms": [
+        -2212.0
+      ],
+      "audio_s": 4.428125,
+      "processed_ms": 6400.0,
+      "compute_ms": 2400.8396839981287,
+      "step_ms": [
+        45.11093900009655,
+        43.69701099994927,
+        49.388887000077375,
+        46.95305899986124,
+        42.74677400007931,
+        53.832982999665546,
+        44.76557199996023,
+        50.630536999960896,
+        54.59058000042205,
+        72.44614399996863,
+        78.7238369998704,
+        75.46222399969338,
+        47.8513699999894,
+        52.76645699996152,
+        41.61495599964837,
+        81.72273199988922,
+        92.55574200005867,
+        54.14630999985093,
+        51.69950500021514,
+        53.995587999907,
+        51.76928799983216,
+        49.950365999848145,
+        48.41548699960185,
+        48.15541499965548,
+        51.26985300012166,
+        49.90867100013929,
+        52.268468999955076,
+        75.47792600007597,
+        79.38857799990728,
+        236.14620999978797,
+        44.31946800013975,
+        48.837876999641594,
+        52.02800899996873,
+        88.01559299990913,
+        57.33622200023092,
+        45.25224799999705,
+        45.01881299984234,
+        46.50190400025167,
+        49.61406900019938,
+        46.464010999898164
+      ],
+      "partials": [
+        [
+          687.2,
+          "why use"
+        ],
+        [
+          1013.9,
+          "why use multiple"
+        ],
+        [
+          1330.8,
+          "why use multiple attent"
+        ],
+        [
+          1494.7,
+          "why use multiple attention"
+        ],
+        [
+          1838.9,
+          "why use multiple attention heads"
+        ],
+        [
+          2128.0,
+          "why use multiple attention heads<EOU>"
+        ]
+      ]
+    },
+    {
+      "clip": "ask-heads",
+      "ref": "Why use multiple attention heads?",
+      "text": "why use multiple attention heads<EOU>",
+      "errors": 0,
+      "words": 5,
+      "onset_ms": 30,
+      "offset_ms": 1850,
+      "first_ms": 661.0,
+      "eou_ms": [
+        304.3
+      ],
+      "audio_s": 1.912625,
+      "processed_ms": 2080.0,
+      "compute_ms": 767.788945999655,
+      "step_ms": [
+        44.95567999993,
+        46.527512000011484,
+        47.49633699975675,
+        50.661870000112685,
+        45.828157999949326,
+        51.290738999796304,
+        40.44389600039722,
+        49.681073000101605,
+        46.32955999977639,
+        188.53591400011283,
+        35.822817999815015,
+        46.15595499990377,
+        74.0594339999916
+      ],
+      "partials": [
+        [
+          691.0,
+          "why use"
+        ],
+        [
+          1011.6,
+          "why use multiple"
+        ],
+        [
+          1330.0,
+          "why use multiple attent"
+        ],
+        [
+          1486.6,
+          "why use multiple attention"
+        ],
+        [
+          1824.6,
+          "why use multiple attention heads"
+        ],
+        [
+          2154.3,
+          "why use multiple attention heads<EOU>"
+        ]
+      ]
+    },
+    {
+      "clip": "ask-mask",
+      "ref": "Why do we mask future tokens?",
+      "text": "why do we mast future tokens<EOU>",
+      "errors": 1,
+      "words": 6,
+      "onset_ms": 30,
+      "offset_ms": 1920,
+      "first_ms": 495.7,
+      "eou_ms": [
+        234.9
+      ],
+      "audio_s": 1.9685,
+      "processed_ms": 2080.0,
+      "compute_ms": 807.4170119994051,
+      "step_ms": [
+        44.877183999687986,
+        47.596541000075376,
+        45.36262800002078,
+        93.0748499999936,
+        85.32771299996966,
+        48.54573300008269,
+        49.69027599963738,
+        45.69869000033577,
+        51.80664899990006,
+        63.958748999993986,
+        74.05280799957836,
+        82.6515440003277,
+        74.77364699980171
+      ],
+      "partials": [
+        [
+          525.7,
+          "why do"
+        ],
+        [
+          733.4,
+          "why do we"
+        ],
+        [
+          1169.9,
+          "why do we mast"
+        ],
+        [
+          1326.0,
+          "why do we mast future"
+        ],
+        [
+          1664.3,
+          "why do we mast future tok"
+        ],
+        [
+          1834.4,
+          "why do we mast future tokens"
+        ],
+        [
+          2154.9,
+          "why do we mast future tokens<EOU>"
+        ]
+      ]
+    },
+    {
+      "clip": "ask-negative",
+      "ref": "Why should we not mask future tokens?",
+      "text": "why should we not mask future tokens<EOU>",
+      "errors": 0,
+      "words": 7,
+      "onset_ms": 30,
+      "offset_ms": 2220,
+      "first_ms": 503.7,
+      "eou_ms": [
+        237.6
+      ],
+      "audio_s": 2.2825,
+      "processed_ms": 2400.0,
+      "compute_ms": 888.1204810004419,
+      "step_ms": [
+        55.94761900010781,
+        45.94865800027037,
+        53.415834000134055,
+        167.62469200011765,
+        38.15088900000774,
+        48.68139499967583,
+        48.73169499978758,
+        50.09186500001306,
+        65.05556999991313,
+        47.71325000001525,
+        50.321714999881806,
+        51.14824500014947,
+        51.716151000164245,
+        56.14318500010995,
+        57.429718000094
+      ],
+      "partials": [
+        [
+          533.7,
+          "why should"
+        ],
+        [
+          807.8,
+          "why should we"
+        ],
+        [
+          846.0,
+          "why should we not"
+        ],
+        [
+          1330.3,
+          "why should we not mas"
+        ],
+        [
+          1505.3,
+          "why should we not mask"
+        ],
+        [
+          1647.9,
+          "why should we not mask future"
+        ],
+        [
+          1971.4,
+          "why should we not mask future tok"
+        ],
+        [
+          2132.0,
+          "why should we not mask future tokens"
+        ],
+        [
+          2457.6,
+          "why should we not mask future tokens<EOU>"
+        ]
+      ]
+    },
+    {
+      "clip": "ask-scale",
+      "ref": "Why divide the dot product by the square root of the key dimension?",
+      "text": "why divide the dot product by the square root of the key dimension<EOU>",
+      "errors": 0,
+      "words": 13,
+      "onset_ms": 30,
+      "offset_ms": 3360,
+      "first_ms": 688.5,
+      "eou_ms": [
+        371.4
+      ],
+      "audio_s": 3.3875,
+      "processed_ms": 3680.0,
+      "compute_ms": 1615.6425830004082,
+      "step_ms": [
+        51.873314999738795,
+        46.26802599977964,
+        45.59038100023827,
+        78.41626500021448,
+        103.71099200028766,
+        95.49178899987965,
+        84.77474199980861,
+        85.13158699997803,
+        164.01350600017395,
+        79.88130900002943,
+        87.5284929998088,
+        92.82912100024987,
+        93.33196500028862,
+        56.10490100025345,
+        49.66175999970801,
+        48.40958299973863,
+        47.00240500005748,
+        45.506337999995594,
+        48.69863099975191,
+        54.67745800024204,
+        52.615363000313664,
+        52.895668000019214,
+        51.2289849998524
+      ],
+      "partials": [
+        [
+          718.5,
+          "why"
+        ],
+        [
+          903.9,
+          "why divide"
+        ],
+        [
+          1055.6,
+          "why divide the"
+        ],
+        [
+          1365.4,
+          "why divide the dot"
+        ],
+        [
+          1604.1,
+          "why divide the dot product"
+        ],
+        [
+          1684.1,
+          "why divide the dot product by"
+        ],
+        [
+          1847.7,
+          "why divide the dot product by the"
+        ],
+        [
+          2173.4,
+          "why divide the dot product by the square"
+        ],
+        [
+          2449.8,
+          "why divide the dot product by the square root"
+        ],
+        [
+          2608.6,
+          "why divide the dot product by the square root of the"
+        ],
+        [
+          2925.8,
+          "why divide the dot product by the square root of the key"
+        ],
+        [
+          3089.0,
+          "why divide the dot product by the square root of the key dim"
+        ],
+        [
+          3255.0,
+          "why divide the dot product by the square root of the key dimens"
+        ],
+        [
+          3412.8,
+          "why divide the dot product by the square root of the key dimension"
+        ],
+        [
+          3731.4,
+          "why divide the dot product by the square root of the key dimension<EOU>"
+        ]
+      ]
+    }
+  ],
+  "tts_first_ms": [
+    5.718500000057247,
+    8.455365999907372,
+    9.62780700001531,
+    15.233030999752373,
+    15.950335000070481,
+    13.978983000015432,
+    10.898396999891702
+  ],
+  "playback_gaps_ms": [],
+  "torch_peak_mib": 717.29150390625,
+  "device_used_mib": 1116.0
+}

@@ -1,0 +1,170 @@
+[
+  {
+    "text": "Yes, that's correct.",
+    "first_ms": 13.973072000226239,
+    "audible_chunk_ms": 28.08560999983456,
+    "total_ms": 154.85930199974973,
+    "audio_s": 1.92
+  },
+  {
+    "text": "Why divide the dot product by the square root of the key dimension?",
+    "first_ms": 14.893355999447522,
+    "audible_chunk_ms": 28.556321999531065,
+    "total_ms": 325.7833779998691,
+    "audio_s": 4.08
+  },
+  {
+    "text": "The transformer uses attention instead of recurrence.",
+    "first_ms": 14.969202999964182,
+    "audible_chunk_ms": 49.653597000542504,
+    "total_ms": 264.175408000483,
+    "audio_s": 3.28
+  },
+  {
+    "text": "The learning rate is zero point zero zero one, not zero point zero one.",
+    "first_ms": 13.874631999897247,
+    "audible_chunk_ms": 29.158580000512302,
+    "total_ms": 407.8471550001268,
+    "audio_s": 4.8
+  },
+  {
+    "text": "In section three point two, the authors compare two different ways of computing attention.",
+    "first_ms": 17.531557000438625,
+    "audible_chunk_ms": 32.85455700006423,
+    "total_ms": 400.31607699984306,
+    "audio_s": 5.28
+  },
+  {
+    "text": "If the scores are too large, the softmax function can produce very small gradients.",
+    "first_ms": 16.489913999976125,
+    "audible_chunk_ms": 35.57530299985956,
+    "total_ms": 396.4533890002713,
+    "audio_s": 5.28
+  },
+  {
+    "text": "Would you like me to explain that with an example?",
+    "first_ms": 14.04090100004396,
+    "audible_chunk_ms": 29.973199999403732,
+    "total_ms": 217.46988499944564,
+    "audio_s": 2.8
+  },
+  {
+    "text": "The first matrix contains queries. The second contains keys.",
+    "first_ms": 19.958699000198976,
+    "audible_chunk_ms": 35.470684999381774,
+    "total_ms": 354.12340099992434,
+    "audio_s": 4.4
+  },
+  {
+    "text": "Yes, that's correct.",
+    "first_ms": 12.293161000343389,
+    "audible_chunk_ms": 29.256396000164386,
+    "total_ms": 155.5131490003987,
+    "audio_s": 1.92
+  },
+  {
+    "text": "Why divide the dot product by the square root of the key dimension?",
+    "first_ms": 15.678656000090996,
+    "audible_chunk_ms": 32.51993699996092,
+    "total_ms": 330.47064800030057,
+    "audio_s": 4.08
+  },
+  {
+    "text": "The transformer uses attention instead of recurrence.",
+    "first_ms": 16.604978000032133,
+    "audible_chunk_ms": 56.60238700056652,
+    "total_ms": 258.8142300000982,
+    "audio_s": 3.28
+  },
+  {
+    "text": "The learning rate is zero point zero zero one, not zero point zero one.",
+    "first_ms": 14.874093999424076,
+    "audible_chunk_ms": 31.640675999369705,
+    "total_ms": 360.2900209998552,
+    "audio_s": 4.8
+  },
+  {
+    "text": "In section three point two, the authors compare two different ways of computing attention.",
+    "first_ms": 17.558877999363176,
+    "audible_chunk_ms": 34.49380899928656,
+    "total_ms": 407.44292799990944,
+    "audio_s": 5.28
+  },
+  {
+    "text": "If the scores are too large, the softmax function can produce very small gradients.",
+    "first_ms": 18.511752000449633,
+    "audible_chunk_ms": 32.40731700043398,
+    "total_ms": 421.54724200008786,
+    "audio_s": 5.28
+  },
+  {
+    "text": "Would you like me to explain that with an example?",
+    "first_ms": 14.302356999905896,
+    "audible_chunk_ms": 27.675391999764543,
+    "total_ms": 216.5424949998851,
+    "audio_s": 2.8
+  },
+  {
+    "text": "The first matrix contains queries. The second contains keys.",
+    "first_ms": 18.01177400011511,
+    "audible_chunk_ms": 30.279829999926733,
+    "total_ms": 345.76314199966873,
+    "audio_s": 4.4
+  },
+  {
+    "text": "Yes, that's correct.",
+    "first_ms": 14.049845000045025,
+    "audible_chunk_ms": 30.93334400000458,
+    "total_ms": 148.73529800024698,
+    "audio_s": 1.92
+  },
+  {
+    "text": "Why divide the dot product by the square root of the key dimension?",
+    "first_ms": 16.454707999400853,
+    "audible_chunk_ms": 33.507340000141994,
+    "total_ms": 320.11090600008174,
+    "audio_s": 4.08
+  },
+  {
+    "text": "The transformer uses attention instead of recurrence.",
+    "first_ms": 16.02372599973023,
+    "audible_chunk_ms": 51.44711199955054,
+    "total_ms": 247.61671599935653,
+    "audio_s": 3.28
+  },
+  {
+    "text": "The learning rate is zero point zero zero one, not zero point zero one.",
+    "first_ms": 15.932473999782815,
+    "audible_chunk_ms": 38.554992000172206,
+    "total_ms": 403.56168699963746,
+    "audio_s": 4.8
+  },
+  {
+    "text": "In section three point two, the authors compare two different ways of computing attention.",
+    "first_ms": 18.801126999278495,
+    "audible_chunk_ms": 36.21492799993575,
+    "total_ms": 431.1664219994782,
+    "audio_s": 5.28
+  },
+  {
+    "text": "If the scores are too large, the softmax function can produce very small gradients.",
+    "first_ms": 18.15628399981506,
+    "audible_chunk_ms": 32.58455900049739,
+    "total_ms": 413.19600400038325,
+    "audio_s": 5.28
+  },
+  {
+    "text": "Would you like me to explain that with an example?",
+    "first_ms": 15.579381999486941,
+    "audible_chunk_ms": 30.448440999862214,
+    "total_ms": 221.3469759999498,
+    "audio_s": 2.8
+  },
+  {
+    "text": "The first matrix contains queries. The second contains keys.",
+    "first_ms": 16.66388299963728,
+    "audible_chunk_ms": 29.662236000149278,
+    "total_ms": 346.6696249997767,
+    "audio_s": 4.4
+  }
+]

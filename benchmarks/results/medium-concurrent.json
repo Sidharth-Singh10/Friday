@@ -1,0 +1,98 @@
+[
+  {
+    "text": "Yes, that's correct.",
+    "first_ms": 691.336887000034,
+    "flush_ms": 6.211951000295812,
+    "compute_s": 0.873483371000475,
+    "audio_s": 1.92,
+    "clip": "tech-1",
+    "kind": "synthetic",
+    "ref": "Yes, that's correct.",
+    "words": 3,
+    "errors": 0
+  },
+  {
+    "text": "Why divide the dot product by the square root of the key dimension?",
+    "first_ms": 1371.3535370003228,
+    "flush_ms": 426.9002190003448,
+    "compute_s": 2.9844461230004526,
+    "audio_s": 4.08,
+    "clip": "tech-2",
+    "kind": "synthetic",
+    "ref": "Why divide the dot product by the square root of the key dimension?",
+    "words": 13,
+    "errors": 0
+  },
+  {
+    "text": "The transformer uses attention instead of recurrence.",
+    "first_ms": 1418.1042490004984,
+    "flush_ms": 258.1691380000848,
+    "compute_s": 2.3389914009994754,
+    "audio_s": 3.28,
+    "clip": "tech-3",
+    "kind": "synthetic",
+    "ref": "The transformer uses attention instead of recurrence.",
+    "words": 7,
+    "errors": 0
+  },
+  {
+    "text": "The learning rate is 0.01, not 0.01.",
+    "first_ms": 1353.7048409994895,
+    "flush_ms": 837.9671539996707,
+    "compute_s": 4.315515309000148,
+    "audio_s": 4.8,
+    "clip": "tech-4",
+    "kind": "synthetic",
+    "ref": "The learning rate is zero point zero zero one, not zero point zero one.",
+    "words": 14,
+    "errors": 9
+  },
+  {
+    "text": "In section 3.2, the authors compare two different ways of computing attention.",
+    "first_ms": 1476.7642969996814,
+    "flush_ms": 6.574564999937138,
+    "compute_s": 4.067132629999833,
+    "audio_s": 5.28,
+    "clip": "tech-5",
+    "kind": "synthetic",
+    "ref": "In section three point two, the authors compare two different ways of computing attention.",
+    "words": 14,
+    "errors": 3
+  },
+  {
+    "text": "If the scores are too large, the Softmax function can produce very small gradients.",
+    "first_ms": 664.1903319996345,
+    "flush_ms": 429.10595900048065,
+    "compute_s": 4.555455395000536,
+    "audio_s": 5.28,
+    "clip": "tech-6",
+    "kind": "synthetic",
+    "ref": "If the scores are too large, the softmax function can produce very small gradients.",
+    "words": 14,
+    "errors": 0
+  },
+  {
+    "text": "Would you like me to explain that with an example?",
+    "first_ms": 1390.3293890003624,
+    "flush_ms": 6.390782000380568,
+    "compute_s": 1.524226424000517,
+    "audio_s": 2.8,
+    "clip": "tech-7",
+    "kind": "synthetic",
+    "ref": "Would you like me to explain that with an example?",
+    "words": 10,
+    "errors": 0
+  },
+  {
+    "text": "The first matrix contains queries. The second contains keys.",
+    "first_ms": 684.0051819999644,
+    "flush_ms": 206.16720199996053,
+    "compute_s": 2.4470212650003305,
+    "audio_s": 4.4,
+    "clip": "tech-8",
+    "kind": "synthetic",
+    "ref": "The first matrix contains queries. The second contains keys.",
+    "words": 9,
+    "errors": 0
+  }
+]

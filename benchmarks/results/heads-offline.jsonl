@@ -1,0 +1,15 @@
+{"type": "loading", "ms": 2}
+{"type": "ready", "ms": 27964, "model": "opencode-go/deepseek-v4.1-flash#low"}
+{"type": "listening", "ms": 28047}
+{"type": "partial", "ms": 28679, "text": "why use"}
+{"type": "partial", "ms": 28998, "text": "why use multiple"}
+{"type": "partial", "ms": 29305, "text": "why use multiple attent"}
+{"type": "partial", "ms": 29468, "text": "why use multiple attention"}
+{"type": "partial", "ms": 29785, "text": "why use multiple attention heads"}
+{"type": "endpoint_candidate", "ms": 30109, "quiet_ms": 240}
+{"type": "transcript", "ms": 30407, "text": "why use multiple attention heads", "endpoint": "native", "since_voice_ms": 600}
+{"type": "candidate", "ms": 30409, "intent": "heads", "score": 0.989, "direct": true, "preloaded": true, "reference": "\u00a73.2.2, motivation and multi-head equation", "source": "https://arxiv.org/pdf/1706.03762v7#page=5"}
+{"type": "route", "ms": 30409, "name": "cached", "turn_ms": 2}
+{"type": "delta", "ms": 30409, "text": "Different heads can focus on different positions and features at the same time. A single head mixes the information into one weighted average, which can hide those distinctions.", "turn_ms": 2}
+{"type": "speech_buffer", "ms": 30409, "turn_ms": 2}
+{"type": "answered", "ms": 39613, "turn_ms": 9206}

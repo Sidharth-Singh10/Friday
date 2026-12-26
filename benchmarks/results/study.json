@@ -1,0 +1,218 @@
+[
+  {
+    "question": "why divide the dot product by the square root of the key dimension",
+    "expected": "scale",
+    "candidate": "scale",
+    "score": 0.992,
+    "ms": 14.34,
+    "playback": "scale"
+  },
+  {
+    "question": "why do we scale the dot products in attention",
+    "expected": "scale",
+    "candidate": "scale",
+    "score": 0.991,
+    "ms": 10.33,
+    "playback": "scale"
+  },
+  {
+    "question": "why divide by the square root of the key dimension",
+    "expected": "scale",
+    "candidate": "scale",
+    "score": 0.994,
+    "ms": 10.03,
+    "playback": "scale"
+  },
+  {
+    "question": "why does scaled dot product attention use a square root",
+    "expected": "scale",
+    "candidate": "scale",
+    "score": 0.989,
+    "ms": 9.56,
+    "playback": "scale"
+  },
+  {
+    "question": "why are attention scores scaled before softmax",
+    "expected": "scale",
+    "candidate": "scale",
+    "score": 0.99,
+    "ms": 9.38,
+    "playback": "scale"
+  },
+  {
+    "question": "what is scaled dot product attention",
+    "expected": "formula",
+    "candidate": "formula",
+    "score": 0.992,
+    "ms": 9.42,
+    "playback": "formula"
+  },
+  {
+    "question": "how does scaled dot product attention work",
+    "expected": "formula",
+    "candidate": "formula",
+    "score": 0.992,
+    "ms": 10.21,
+    "playback": "formula"
+  },
+  {
+    "question": "what is the formula for scaled dot product attention",
+    "expected": "formula",
+    "candidate": "formula",
+    "score": 0.993,
+    "ms": 10.84,
+    "playback": "formula"
+  },
+  {
+    "question": "explain scaled dot product attention",
+    "expected": "formula",
+    "candidate": "formula",
+    "score": 0.99,
+    "ms": 8.58,
+    "playback": "formula"
+  },
+  {
+    "question": "what is the variance of the query key dot product",
+    "expected": "variance",
+    "candidate": "variance",
+    "score": 0.993,
+    "ms": 9.51,
+    "playback": "variance"
+  },
+  {
+    "question": "how does the variance of the dot product grow with the key dimension",
+    "expected": "variance",
+    "candidate": "variance",
+    "score": 0.993,
+    "ms": 10.82,
+    "playback": "variance"
+  },
+  {
+    "question": "what assumptions explain the variance of attention dot products",
+    "expected": "variance",
+    "candidate": "variance",
+    "score": 0.993,
+    "ms": 9.1,
+    "playback": "variance"
+  },
+  {
+    "question": "how does additive attention differ from dot product attention",
+    "expected": "additive",
+    "candidate": "additive",
+    "score": 0.992,
+    "ms": 9.53,
+    "playback": "additive"
+  },
+  {
+    "question": "what is the difference between additive and dot product attention",
+    "expected": "additive",
+    "candidate": "additive",
+    "score": 0.99,
+    "ms": 10.48,
+    "playback": "additive"
+  },
+  {
+    "question": "compare additive attention and dot product attention",
+    "expected": "additive",
+    "candidate": "additive",
+    "score": 0.992,
+    "ms": 8.58,
+    "playback": "additive"
+  },
+  {
+    "question": "why divide the dot product by the square root of the key dimension instead of the dimension itself",
+    "expected": null,
+    "candidate": "scale",
+    "score": 0.972,
+    "ms": 13.73,
+    "playback": null
+  },
+  {
+    "question": "why not divide the dot product by the square root of the key dimension",
+    "expected": null,
+    "candidate": "scale",
+    "score": 0.924,
+    "ms": 12.23,
+    "playback": null
+  },
+  {
+    "question": "why divide the dot product by the square root of the key dimension actually explain masking instead",
+    "expected": null,
+    "candidate": "scale",
+    "score": 0.857,
+    "ms": 13.24,
+    "playback": null
+  },
+  {
+    "question": "why divide the dot product by the square root of the value dimension",
+    "expected": null,
+    "candidate": "scale",
+    "score": 0.911,
+    "ms": 11.82,
+    "playback": null
+  },
+  {
+    "question": "why divide the dot product by eight",
+    "expected": null,
+    "candidate": "scale",
+    "score": 0.614,
+    "ms": 6.36,
+    "playback": null
+  },
+  {
+    "question": "what if the key dimension is sixty four",
+    "expected": null,
+    "candidate": "scale",
+    "score": 0.601,
+    "ms": 6.4,
+    "playback": null
+  },
+  {
+    "question": "derive the formula for scaled dot product attention",
+    "expected": null,
+    "candidate": "formula",
+    "score": 0.938,
+    "ms": 8.94,
+    "playback": null
+  },
+  {
+    "question": "what is the variance after scaling",
+    "expected": null,
+    "candidate": "variance",
+    "score": 0.532,
+    "ms": 5.34,
+    "playback": null
+  },
+  {
+    "question": "how does softmax work",
+    "expected": null,
+    "candidate": "scale",
+    "score": 0.611,
+    "ms": 4.97,
+    "playback": null
+  },
+  {
+    "question": "explain that denominator",
+    "expected": null,
+    "candidate": "scale",
+    "score": 0.201,
+    "ms": 4.83,
+    "playback": null
+  },
+  {
+    "question": "what time is it",
+    "expected": null,
+    "candidate": "scale",
+    "score": 0.069,
+    "ms": 4.84,
+    "playback": null
+  },
+  {
+    "question": "why use multiple attention heads actually explain the mask instead",
+    "expected": null,
+    "candidate": "scale",
+    "score": 0.478,
+    "ms": 7.16,
+    "playback": null
+  }
+]
