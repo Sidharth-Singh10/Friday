@@ -22,6 +22,8 @@ Friday explores a different question: **how much of that work could have happene
 
 You can interrupt Friday mid-answer, switch to the keyboard, or open **Query activity** to see what it reused and where the time went.
 
+For a detailed trace, open **Logs** next to Query activity. Combine **Level** and **Type** to narrow the feed, then expand an entry for its full payload. For example, choose `DEBUG` and `candidate` to inspect cache matches. The panel collects voice events, worker output, desktop requests and interface diagnostics throughout the current app session, including transcripts and reply text. Logs stay in memory until you clear them, clear conversation history, or close the app.
+
 ## Get started
 
 Friday is a development build for **Linux with an NVIDIA GPU**. You'll need Node.js and npm, Rust, the [Tauri Linux prerequisites](https://v2.tauri.app/start/prerequisites/), and the [voice environment](voice/README.md). The voice guide covers Python, CUDA, local model files, PipeWire, and signing in to OpenCode.
@@ -52,7 +54,9 @@ The executable uses the Python worker from this checkout and the speech models i
 
 ### 1. The desktop and the speech engine
 
-The desktop has two paths into Python. Voice mode keeps a worker alive so the speech models stay in GPU memory across turns. Keyboard questions and library actions use short-lived requests and don't need the microphone.
+The desktop starts preparing the speech models at launch and keeps them in GPU memory between voice sessions. The microphone opens only when you start voice mode. Stopping closes the microphone and ends the conversation; quitting Friday releases the models. Keyboard questions and library actions use short-lived requests.
+
+Filter **Logs → Type → `startup`** to see model loading, audio setup and click-to-first-frame timings. Some stages overlap. To benchmark three warm starts and stops with the default microphone, run `python benchmarks/startup.py` with Friday closed.
 
 ```mermaid
 flowchart TB

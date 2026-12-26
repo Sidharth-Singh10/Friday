@@ -20,6 +20,23 @@ Friday requests a dedicated OpenCode session with tools denied. It sends final t
 
 Input is mono 16 kHz. Two consecutive 20 ms frames above the RMS threshold trigger interruption. Adjust `bash voice/run.sh --live --threshold 0.008` for your room. The response streams through a phrase splitter into Phonon at 24 kHz, paced to keep about 320 ms queued. During an interruption the sink client stops, queued phrases are discarded and an active model request is interrupted.
 
+## Speech tests
+
+Stop normal voice mode and choose **Settings → Speech tests** in the desktop app. Both tests use the resident models locally, skip OpenCode and study preparation, and keep results out of conversation history. The session Logs can still include test text. Closing a test stops capture or playback.
+
+- **STT · Microphone:** Start listening, pause briefly, say “What is attention?”, then pause again. The bar shows the highest 20 ms RMS in the last 100 ms, in dBFS. The white line is the current detection threshold. The gate requires 40 ms above threshold; first text and end pause are measured on the input audio clock. Stop before changing devices or expanding **Audio processing**. Turn echo cancellation off to bypass the entire WebRTC chain, including noise suppression.
+- **TTS · Speaker:** Select a speaker and type up to 500 characters. Speak or replay to check pronunciation, caption timing, first non-quiet buffer time and synthesis speed. This path does not open the microphone.
+
+In normal mode **Listening** means the microphone is open, **Hearing** means the gate opened, and **Transcribing** means the recognizer returned partial text. Adaptive detection lowers the threshold in quiet rooms and uses a lower threshold within a turn. Interruptions still require at least the configured sensitivity threshold. Isolated 20 ms peaks do not restart the silence timer.
+
+### Set the microphone threshold
+
+In the running STT test, move **Manual threshold** to disable adaptive detection and change the gate live from −70 to −20 dBFS. More negative values pick up quieter speech. Choose **Auto-calibrate** and stay quiet for three seconds. Friday pauses transcription, measures 150 local RMS levels, and suggests the higher of 10 dB above the median and 4 dB above the 90th percentile. Unusable or highly variable samples prompt a retry. **Apply** tries the recommendation; **Save as default** stores the detection mode and manual threshold for future sessions. Test device and processing selections remain temporary.
+
+## Spoken captions
+
+`caption_word` events carry a zero-based whitespace-delimited word index within Friday's current reply. The player schedules them from queued sample counts and the requested output latency, independently of text generation. Timing is approximate: Phonon streams PCM without word boundaries, so `captions.py` uses speech energy, pauses and pronunciation weights. It recalculates each phrase, and stores reusable `.words.json` timing files beside prepared WAVs. Interrupting playback cancels pending highlights. Bluetooth and other device buffering can introduce additional delay.
+
 ## Adaptive turn detection
 
 Parakeet's end token is a candidate, not an immediate send. `endpoint.py` combines quiet time, transcript stability, English phrase endings and the longest pause already observed in this turn. Short acknowledgments need 320 ms of quiet, ordinary questions at least 600 ms, and trailing words such as “because” or “actually” at least 1,250 ms. Stable transcripts may finish before the native token. Silence is capped at 2.1 seconds. These are local heuristics; they do not call a second model.

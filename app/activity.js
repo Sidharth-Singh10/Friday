@@ -74,8 +74,8 @@ const Turn = memo(function Turn({row, latest}) {
   </details>;
 });
 
-export function ActivityPanel({rows,open,close}) {
-  return <aside id="activity" aria-label="Query activity" inert={!open}>
+export function ActivityPanel({rows,close}) {
+  return <>
     <div className="panelHead">
       <Activity size={20}/><h2>Query activity</h2>
       <button className="tool" aria-label="Close activity" onClick={close}><X size={20}/></button>
@@ -83,5 +83,5 @@ export function ActivityPanel({rows,open,close}) {
     {!rows.length ? <p>Ask Friday a question to see the cache decision, answer path and timing here.</p> :
       <><p>Last 50 queries this session. Voice timings start at transcription; model timing starts at generation.</p>
       {rows.map((row,i)=><Turn key={row.at} row={row} latest={i===0}/>)}</>}
-  </aside>;
+  </>;
 }

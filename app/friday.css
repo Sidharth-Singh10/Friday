@@ -148,6 +148,25 @@ dialog .captionPreview {
 .error { color:#ffcaa4 }
 small { display:block;color:var(--gold);font:12px/1.5 system-ui,sans-serif;letter-spacing:.03em }
 .excerpt small { margin-bottom:6px }
+.excerpt .spoken {
+  display:block;
+  max-height:3.9em;
+  overflow:hidden;
+  overflow-anchor:none;
+  color:#a09c96;
+}
+.spoken b {font-weight:inherit}
+.spoken [data-cue=past] {color:#f8f3e9}
+.spoken [data-cue=now] {
+  color:var(--gold);
+  text-shadow:0 0 .55em #ffc35a73;
+  text-decoration:underline;
+  text-decoration-thickness:1px;
+  text-underline-offset:.12em;
+}
+@media (prefers-reduced-motion:no-preference) {
+  main:not([data-motion=false]) .spoken b {transition:color 85ms ease-out}
+}
 .composer,.learn {border:1px solid #ffffff26;border-radius:36px;padding:8px;background:#171719;gap:8px}
 .composer { width:min(580px,90vw);height:62px;margin-block:calc(clamp(22px,4.8dvh,62px) + 7px) 29px }
 .composer:focus-within,.learn:focus-within { border-color:#efc87a8f }
@@ -176,6 +195,34 @@ input:checked::before {transform:translateX(16px);background:#261e13}
 .row {width:100%;gap:12px;text-align:left}
 .row span {flex:1}
 .row small {color:#aba8a3;margin-top:3px}
+.speechTests fieldset {border:0;min-width:0;margin:0;padding:0}
+.speechTests label {padding:10px 0}
+.speechTests p {margin:12px 0;font-size:13px}
+.speechTests [role=alert] {color:#ffcaa4}
+.speechTests textarea {box-sizing:border-box;width:100%;resize:vertical;background:#090a0c;color:inherit;font:inherit;padding:12px;border:1px solid var(--line);border-radius:10px}
+.testSwitch,.testActions,.testLevel>div:first-child {display:flex;align-items:center;gap:12px;font-size:13px}
+.testSwitch {padding:4px;background:#090a0c;border-radius:12px;gap:4px}
+.testSwitch button {flex:1;padding:10px 0;border-radius:9px}
+.testSwitch [aria-pressed=true] {color:var(--gold);background:#292624;opacity:1}
+.testActions {margin:14px 0;color:#cec9c2}
+.testActions button {margin:0;flex:none}
+.testLevel {background:#090a0c;padding:12px;border-radius:10px;margin-bottom:12px;font-variant-numeric:tabular-nums}
+.testLevel>div:first-child {justify-content:space-between}
+.testLevel [role=meter] {position:relative;height:7px;margin:12px 0;border-radius:4px;background:linear-gradient(to right,var(--gold) var(--level),#353434 var(--level))}
+.testLevel [role=meter]::after {content:"";position:absolute;left:var(--gate);top:-4px;height:15px;width:2px;background:white;box-shadow:0 0 2px black}
+.thresholdControl {margin-bottom:12px}
+.thresholdControl .thresholdSlider {display:block;border:0;padding:2px 0 5px}
+.thresholdSlider>span,.thresholdActions,.recommendation {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.thresholdSlider strong {font-variant-numeric:tabular-nums;color:var(--gold);font-weight:500}
+.thresholdSlider input {display:block;width:100%;height:32px;margin:0;cursor:pointer;accent-color:var(--gold)}
+.thresholdSlider>span:last-child,.thresholdControl small {font-size:12px;color:#bbb7b0}
+.thresholdControl small {margin-top:3px}
+.thresholdActions,.recommendation {font-size:13px;margin:8px 0 12px}
+.thresholdActions button,.recommendation button {color:var(--gold);padding:8px 12px;border:1px solid #ffda9045;border-radius:18px}
+.recommendation {background:#26221b;padding:10px 12px;border-radius:10px}
+.speechTests ol {list-style:none;margin:0;padding:0}
+.speechTests li {border-top:1px solid var(--line);padding:10px 0}
+.speechTests .excerpt {width:100%;text-align:center;margin-bottom:12px}
 .learn+p,.clear {font-size:12px;color:#aca9a4;margin:10px 0 18px;gap:6px}
 summary {cursor:pointer}
 details p,article p {margin-bottom:6px}
@@ -232,6 +279,33 @@ main {--rail:clamp(300px,30vw,390px)}
 .turn dl div {margin:5px 0}
 .turn dd {margin:0;text-align:right;color:#f8f3e9}
 #activity .turn p {font-size:12px;margin:10px 0 0}
+.logsPanel {height:100%;display:flex;flex-direction:column}
+.logFilters {display:grid;grid-template-columns:2fr 3fr;gap:10px}
+.logFilters label {display:grid;gap:5px;min-width:0;grid-template-columns:100%;color:#c7c4be;font-size:12px}
+.logFilters select {width:100%;max-width:none;min-width:0;color:#f8f3e9}
+.logStats,.logLine summary div {display:flex;align-items:center;gap:8px;color:#aba9a6;font-size:12px}
+.logStats {justify-content:space-between;padding:10px 0}
+.logStats button,.logFeed button {color:var(--gold);min-height:28px}
+.logFeed {overflow:auto;min-height:0;border-top:1px solid var(--line);scrollbar-width:thin}
+.logLine {padding:12px 4px;border:0;border-bottom:1px solid var(--line)}
+.logLine summary {list-style:none}
+.logLine summary::-webkit-details-marker {display:none}
+.logLine strong {font:600 10px system-ui;letter-spacing:.06em;text-transform:uppercase}
+.logLine [data-level=info] {color:#a8d1ed}
+.logLine [data-level=warn] {color:var(--gold)}
+.logLine [data-level=error] {color:#ff9993}
+.logLine [data-level=debug] {color:#b8b0ed}
+.logLine svg {margin-left:auto}
+.logLine[open] svg {transform:rotate(180deg)}
+.logLine code {display:block;margin-top:4px;font-size:13px}
+.logLine span {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:#c6c2bc;font-size:13px}
+.logLine pre {white-space:pre-wrap;background:#0c0c0e;color:#dedbd5;padding:10px;border-radius:8px;font-size:12px;margin:8px 0 0;user-select:text}
+.older {width:100%;margin:10px 0}
+@media (max-width:370px) {
+  header {padding-inline:10px}
+  nav .tool {width:36px}
+  nav .separator {display:none}
+}
 @media (621px <= width <= 740px) {
   .inspecting .brand {font-size:0;gap:0}
   .inspecting .separator {margin:0}

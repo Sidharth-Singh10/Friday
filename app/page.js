@@ -2,11 +2,13 @@
 
 import { memo, useEffect, useEffectEvent, useLayoutEffect, useReducer, useRef, useState, useSyncExternalStore } from "react";
 import { ActivityPanel, track } from "./activity";
+import { captureLogs, clearLogs, logEvent, LogsPanel } from "./logs";
+import { SpeechTests, Sensitivity, detection } from "./speech-tests";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import {
   ArrowLeft, ArrowUp, BookOpen, Check, ChevronRight, CircleStop, Clock3,
-  History, Keyboard, Mic, Plus, Settings2, Square, Trash2, X, Captions, Activity,
+  History, Keyboard, Mic, Plus, Settings2, Square, Trash2, X, Captions, Activity, ScrollText,
 } from "lucide-react";
 import { animate } from "./particles";
 import { paintDust } from "./dust";
@@ -14,7 +16,7 @@ import "./friday.css";
 
 const captionFonts = ["Georgia","Space Grotesk","Manrope","IBM Plex Mono"];
 const defaults = { model:"opencode-go/deepseek-v4.1-flash#low", threshold:.008, captionFont:"Georgia",
-  captions:true, motion:true, remember:false, topic:"", microphone:"", speakers:"" };
+  captions:true, motion:true, remember:false, topic:"", microphone:"", speakers:"", adaptive:true, manualDb:-42 };
 const states = {
   loading:"Starting", microphone_open:"Ready", listening:"Listening",
   transcript:"Thinking", speech_buffer:"Speaking", interrupted:"Ready",
@@ -22,6 +24,30 @@ const states = {
 };
 
 async function request(data) {
+  const {action,text,topic,model} = data;
+  logEvent({type:action,action,text,topic,model,status:"started"});
+  try {
+    const result = await sendRequest(data);
+    logEvent({type:action,status:"complete",trace:result?.trace,answer:result?.answer,
+      count:Array.isArray(result) ? result.length : undefined});
+    return result;
+  } catch (error) {
+    logEvent({type:action,level:"error",message:String(error)});
+    throw error;
+  }
+}
+
+async function voiceCommand(type,options) {
+  logEvent({type,...options});
+  try {
+    await invoke(type,options);
+  } catch (error) {
+    logEvent({type,level:"error",message:String(error)});
+    throw error;
+  }
+}
+
+async function sendRequest(data) {
   const reply = isTauri() ? await invoke("desktop_request",{data}) :
     await fetch("/api/friday",{method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify(data)}).then(r => {
@@ -32,7 +58,7 @@ async function request(data) {
   return reply.result;
 }
 
-function AudioSettings({prefs,update}) {
+function AudioSettings({prefs,update,mode}) {
   const [devices,setDevices] = useState(null);
   const [failed,setFailed] = useState(false);
   const [refresh,setRefresh] = useState(0);
@@ -46,6 +72,7 @@ function AudioSettings({prefs,update}) {
 
   return <>
     {[["microphone","Input microphone"],["speakers","Output speakers"]].map(([key,label])=>{
+      if (mode && key!==(mode==="stt"?"microphone":"speakers")) return null;
       const options = devices?.[key] || [];
       const selected = options.find(item=>item.id===prefs[key]);
       return <label key={key}>{label}
@@ -103,12 +130,41 @@ function createStream() {
   };
 }
 
+function SpokenCaption({text,word}) {
+  const viewport = useRef(null);
+  const active = useRef(null);
+  useLayoutEffect(()=>{
+    const box = viewport.current;
+    function follow() {
+      if (!active.current) return;
+      const line = active.current.getBoundingClientRect();
+      const frame = box.getBoundingClientRect();
+      if (line.bottom > frame.bottom || line.top < frame.top) {
+        box.scrollTop += line.top-frame.top-(frame.height-line.height)/2;
+      }
+    }
+    follow();
+    const resize = new ResizeObserver(follow);
+    resize.observe(box);
+    return ()=>resize.disconnect();
+  },[word]);
+
+  return <span className="spoken" ref={viewport} aria-hidden="true">
+    {text.match(/\S+\s*/gu)?.map((part,i)=>
+      <b key={i} ref={i===word ? active : null}
+        data-cue={i===word ? "now" : i<word ? "past" : "next"}>{part}</b>)}
+  </span>;
+}
+
 function Prompt({stream,latest,status,headline,show}) {
   const live = useSyncExternalStore(stream.subscribe,stream.read,stream.read);
-  const caption = live?.body || latest?.body;
+  const caption = live?.body || (status==="Hearing" ? "" : latest?.body);
   return caption && status!=="Sleeping" ?
-    <button className="excerpt" onClick={()=>show("Conversation history")}>
-      <small>{status || latest?.who}</small><span>{caption}</span>
+    <button className="excerpt" onClick={()=>show("Conversation history")}
+      aria-label={live?.who ? `${status}: ${caption}` : undefined}>
+      <small>{status || latest?.who}</small>
+      {live?.who ? <SpokenCaption text={caption} word={status==="Speaking" ? live.word : undefined}/> :
+        <span>{caption}</span>}
     </button> : <h1>{headline}</h1>;
 }
 
@@ -150,6 +206,11 @@ export default function Page() {
   const stage = useRef(null), dust = useRef(null), dialog = useRef(null);
   const [phase, setPhase] = useState("");
   const [voice, setVoice] = useState(false);
+  const [warmStage,setWarmStage] = useState("");
+  const activation = useRef(null);
+  const diagnostic = useRef(null);
+  const stoppingTest = useRef(false);
+  const [testing,setTesting] = useState(false);
   const [desktop, setDesktop] = useState(false);
   const [error, setError] = useState("");
   const [panel, setPanel] = useState("");
@@ -158,6 +219,8 @@ export default function Page() {
   const sequence = useRef(0);
   const [messages, setMessages] = useState([]);
   const [activity, setActivity] = useState(false);
+  const [drawer,setDrawer] = useState("Query activity");
+  const [filters,setFilters] = useState({level:"",type:""});
   const [rows, record] = useReducer(track, []);
   const [prefs, setPrefs] = useState(defaults);
   const [library, setLibrary] = useState(null);
@@ -166,7 +229,7 @@ export default function Page() {
   const [learning, setLearning] = useState("");
   const [studyError, setStudyError] = useState("");
   const [loaded, setLoaded] = useState(false);
-  const busy = phase==="Starting" || phase==="Stopping" || phase==="Thinking" || phase==="Speaking";
+  const busy = testing || phase==="Starting" || phase==="Stopping" || phase==="Thinking" || phase==="Speaking";
   const latest = messages.at(-1);
   const savedHistory = prefs.remember ? messages : null;
   const update = patch => setPrefs(prev=>({...prev,...patch}));
@@ -180,6 +243,7 @@ export default function Page() {
   async function close() {
     const node = dialog.current;
     if (!node.open || node.hasAttribute("data-closing")) return;
+    if (diagnostic.current) stopTest();
     // Keep the native modal and its contents in place through the exit, including in WebKit.
     node.setAttribute("data-closing", "");
     await Promise.allSettled(node.getAnimations().map(animation=>animation.finished));
@@ -205,8 +269,9 @@ export default function Page() {
     return ()=>screen.removeEventListener("change",resize);
   },[]);
   const covered = compact && activity;
-  function inspect(open) {
-    if (activity===open) return;
+  function inspect(open,name=drawer) {
+    if (activity===open && name===drawer) return;
+    setDrawer(name);
     const main = workspace.current;
     // Measure the current visual positions, including any interrupted movement.
     positions.current = [...main.querySelectorAll(".brand, nav > *, .stage, .console")].map(node=>
@@ -216,7 +281,7 @@ export default function Page() {
   useLayoutEffect(()=>{
     const main = workspace.current;
     if (!positions.current.length) return;
-    main.querySelector(activity ? "#activity button" : '[aria-controls="activity"]').focus({preventScroll:true});
+    main.querySelector(activity ? "#activity button" : `nav [aria-label="${drawer}"]`).focus({preventScroll:true});
     const style = getComputedStyle(main);
     const duration = Number(style.getPropertyValue("--slide-ms"));
     const easing = style.getPropertyValue("--ease-drawer");
@@ -236,8 +301,9 @@ export default function Page() {
         {duration,easing,id:"workspace-shift"});
     }
     positions.current = [];
-  },[activity]);
+  },[activity,drawer]);
 
+  useEffect(captureLogs,[]);
   useEffect(() => {
     const stop = animate(stage.current);
     const dispose = paintDust(dust.current);
@@ -248,7 +314,7 @@ export default function Page() {
         const history = JSON.parse(localStorage.getItem("friday.history") || "[]");
         setMessages(history.slice(-100).map(message=>({...message,id:sequence.current++})));
       }
-    } catch { setError("Could not restore your settings."); }
+    } catch { setError("Could not restore your settings.");logEvent({type:"storage",level:"error",message:"Restore failed"}); }
     setLoaded(true);
     return () => {stop();dispose();};
   }, []);
@@ -256,7 +322,7 @@ export default function Page() {
     if (!loaded) return;
     try {
       localStorage.setItem("friday.settings",JSON.stringify(prefs));
-    } catch { setError("Local storage is unavailable."); }
+    } catch { setError("Local storage is unavailable.");logEvent({type:"storage",level:"error",message:"Settings save failed"}); }
   },[loaded,prefs]);
   useEffect(()=>{
     if (!loaded) return;
@@ -264,16 +330,51 @@ export default function Page() {
       if (savedHistory) localStorage.setItem("friday.history",JSON.stringify(savedHistory));
       else localStorage.removeItem("friday.history");
     }
-    catch { setError("Local storage is unavailable."); }
+    catch { setError("Local storage is unavailable.");logEvent({type:"storage",level:"error",message:"History save failed"}); }
   },[loaded,savedHistory]);
   useEffect(() => {
     if (!isTauri()) return;
     let disposed = false, unsubscribe;
     listen("voice", ({payload:e}) => {
       if (disposed) return;
+      if (e.type==="input_level") {
+        diagnostic.current?.(e);
+        return;
+      }
+      logEvent(e);
+      if (e.type==="warming") {setWarmStage(e.message);return;}
+      if (e.type==="warmed" || e.type==="preload_failed") {setWarmStage("");return;}
+      if (e.type==="startup" || e.type==="ready") return;
+      if (diagnostic.current) {
+        diagnostic.current(e);
+        if (e.type==="stopped" || e.type==="worker_exit") {
+          diagnostic.current=null;
+          setTesting(false);
+        }
+        return;
+      }
+      if (e.type==="worker_exit") {
+        setWarmStage("");
+        if (activation.current===null) return;
+        e = {type:"stopped"};
+        setError("The speech worker exited. Click the microphone to restart it.");
+      }
+      if (e.type==="microphone_open" && activation.current!==null) {
+        const duration = Math.round(performance.now()-activation.current);
+        logEvent({type:"startup",stage:"Voice activation",duration_ms:duration,
+          message:`Click to first microphone frame: ${duration} ms`});
+      }
+      if (["voice_stderr","desktop_stderr","voice_stdout"].includes(e.type)) return;
       const live = stream.read();
+      if (e.type==="caption_word") {
+        if (live?.who) stream.publish({...live,word:e.index});
+        return;
+      }
       if (e.type==="partial") {
-        if (!live?.who) stream.publish({body:e.text});
+        if (!live?.who) {
+          if (!live) setPhase(prev=>prev==="Stopping" ? prev : "Transcribing");
+          stream.publish({body:e.text});
+        }
         return;
       }
       if (e.type==="delta") {
@@ -287,17 +388,49 @@ export default function Page() {
         stream.publish(null);
       }
       record({...e,at:Date.now()});
-      if (e.type==="error") setError(e.message);
+      if (e.type==="error" || e.type==="discarded") setError(e.message);
       if (e.type==="listening") setError("");
       if (e.type==="transcript") add("You",e.text);
-      if (e.type==="stopped") setVoice(false);
+      if (e.type==="stopped") {activation.current=null;setVoice(false);}
       if (e.type==="study_ready") setPrefs(p=>({...p,topic:e.topic}));
       if (e.type==="study_failed") setError(`Could not prepare ${e.topic}.`);
       if (states[e.type]) setPhase(prev=>prev==="Stopping" && e.type!=="stopped" ? prev : states[e.type]);
-    }).then(stop=>{if (disposed) stop(); else {unsubscribe=stop;setDesktop(true);}})
-      .catch(reason=>setError(String(reason)));
-    return ()=>{disposed=true;unsubscribe?.();};
+    }).then(stop=>{
+      if (disposed) return stop();
+      unsubscribe=stop;
+      setDesktop(true);
+      voiceCommand("prepare_voice").catch(()=>setWarmStage(""));
+    })
+      .catch(reason=>{setError(String(reason));logEvent({type:"voice_listener",level:"error",message:String(reason)});});
+    const leave = ()=>{
+      if (activation.current!==null || diagnostic.current) invoke("stop_voice").catch(()=>{});
+    };
+    window.addEventListener("pagehide",leave);
+    return ()=>{disposed=true;unsubscribe?.();window.removeEventListener("pagehide",leave);};
   },[]);
+
+  async function startTest(options,receive) {
+    if (diagnostic.current || voice || busy) return;
+    stoppingTest.current=false;
+    diagnostic.current=receive;
+    setTesting(true);
+    try {
+      await voiceCommand("start_voice",options);
+    } catch (err) {
+      diagnostic.current=null;
+      setTesting(false);
+      receive({type:"error",message:String(err)});
+    }
+  }
+  function stopTest() {
+    if (!diagnostic.current || stoppingTest.current) return;
+    stoppingTest.current=true;
+    voiceCommand("stop_voice").catch(err=>{
+      diagnostic.current?.({type:"error",message:String(err)});
+      diagnostic.current=null;
+      setTesting(false);
+    });
+  }
 
   async function toggle() {
     if (phase==="Stopping" || (!voice && busy)) return;
@@ -305,21 +438,25 @@ export default function Page() {
     setError("");
     setPhase(voice?"Stopping":"Starting");
     try {
-      if (voice) await invoke("stop_voice");
+      if (voice) await voiceCommand("stop_voice");
       else {
+        activation.current = performance.now();
         setTyping(false);
         setVoice(true);
-        await invoke("start_voice",{model:prefs.model,topic:prefs.topic || null,threshold:prefs.threshold,
+        await voiceCommand("start_voice",{model:prefs.model,topic:prefs.topic || null,...detection(prefs),
           microphone:prefs.microphone || null,speakers:prefs.speakers || null});
       }
-    } catch (reason) {setError(String(reason));setVoice(voice);setPhase(voice?"Ready":"");}
+    } catch (reason) {
+      if (!voice) activation.current=null;
+      setError(String(reason));setVoice(voice);setPhase(voice?"Ready":"");
+    }
   }
 
   const onKey = useEffectEvent(e=>{
       if (e.repeat || dialog.current.open || e.target.closest("input,textarea,select")) return;
       if (e.code==="Space" && !covered && !typing && !e.target.closest("button,summary")) {e.preventDefault();toggle();}
       if (e.key==="Escape" && activity) inspect(false);
-      else if (e.key==="Escape" && voice && busy) invoke("interrupt_voice").catch(err=>setError(String(err)));
+      else if (e.key==="Escape" && voice && busy) voiceCommand("interrupt_voice").catch(err=>setError(String(err)));
   });
   useEffect(()=>{
     const key = e => {
@@ -383,7 +520,8 @@ export default function Page() {
     } catch (err) {setStudyError(String(err));}
     finally {setLearning("");}
   }
-  const status = phase==="Ready" ? "Listening" : phase;
+  const status = phase==="Ready" ? "Listening" : phase==="Listening" ? "Hearing" :
+    phase==="Starting" ? warmStage || "Opening microphone…" : phase;
   const headline = status || (typing ? "Ask Friday" : "How can I help?");
   return (
     <main ref={workspace} className={activity?"inspecting":""} data-motion={prefs.motion}
@@ -396,14 +534,15 @@ export default function Page() {
           <Tool icon={BookOpen} label="Study library" data-busy={!!learning}
             onClick={()=>{setSelected(null);show("Study library");loadLibrary();}}/>
           <Tool icon={History} label="Conversation history" onClick={()=>show("Conversation history")}/>
-          <Tool icon={Activity} label="Query activity" aria-controls="activity" aria-expanded={activity}
-            onClick={()=>inspect(!activity)}/>
+          {[[Activity,"Query activity"],[ScrollText,"Logs"]].map(([icon,name])=>
+            <Tool key={name} icon={icon} label={name} aria-controls="activity" aria-expanded={activity && drawer===name}
+              onClick={()=>inspect(!activity || drawer!==name,name)}/>)}
           <span className="separator"/>
           <Tool icon={Settings2} label="Settings" onClick={()=>show("Settings")}/>
         </nav>
       </header>
       <section className="presence" aria-label="Friday" inert={covered}>
-        <div className="stage" ref={stage} data-phase={phase} data-motion={prefs.motion}>
+        <div className="stage" ref={stage} data-phase={phase==="Transcribing"?"Listening":phase} data-motion={prefs.motion}>
           <canvas aria-hidden="true"/>
           <button className="face" disabled={phase==="Stopping" || (!voice && busy)}
             aria-label={voice?"End voice session":"Toggle Friday sleep mode"}
@@ -414,7 +553,7 @@ export default function Page() {
       </section>
       <section className="console" inert={covered}>
         <div className="prompt" role="status">
-          {error ? <p className="error">{error}</p> : prefs.captions || !voice ?
+          {error ? <p className="error">{error}</p> : phase==="Starting" ? <h1>{status}</h1> : prefs.captions || !voice ?
             <Prompt stream={stream} latest={latest} status={status} headline={headline} show={show}/> :
             <h1>{headline}</h1>}
         </div>
@@ -422,7 +561,7 @@ export default function Page() {
           close={()=>{restoreKeyboard.current=true;setTyping(false);}}/>
         {!typing && <div className="controls">
           {voice && busy ? <Tool icon={Square} label="Interrupt response" disabled={phase!=="Speaking" && phase!=="Thinking"}
-            onClick={()=>invoke("interrupt_voice").catch(err=>setError(String(err)))}/> :
+            onClick={()=>voiceCommand("interrupt_voice").catch(err=>setError(String(err)))}/> :
             <Tool icon={Keyboard} label="Type a message" disabled={voice || busy} onClick={keyboard}/>}
           <button className="mic" aria-label={voice?"Stop voice mode":"Start voice mode"} aria-pressed={voice}
             disabled={phase==="Stopping" || (!voice && busy)} onClick={toggle}>
@@ -435,19 +574,29 @@ export default function Page() {
           <>Tap to talk <span>or press <kbd>Space</kbd></span></>}</div>
       </section>
       <div className="shade" aria-hidden="true" onClick={()=>inspect(false)}/>
-      <ActivityPanel rows={rows} open={activity} close={()=>inspect(false)}/>
+      <aside id="activity" aria-label={drawer} inert={!activity}>
+        {drawer==="Logs" ? activity && <LogsPanel filters={filters} setFilters={setFilters} close={()=>inspect(false)}/> :
+          <ActivityPanel rows={rows} close={()=>inspect(false)}/>}
+      </aside>
       <dialog ref={dialog} aria-labelledby="panelTitle" closedby="any"
         onCancel={e=>{e.preventDefault();close();}}
-        onClose={e=>{if (!e.currentTarget.open) {setPanel("");setSelected(null);}}}>
+        onClose={e=>{if (!e.currentTarget.open) {if (diagnostic.current) stopTest();setPanel("");setSelected(null);}}}>
         <div className="panelHead">
           {selected && panel==="Study library" && <Tool icon={ArrowLeft} label="Back to library" onClick={()=>setSelected(null)}/>}
+          {panel==="Speech tests" && <Tool icon={ArrowLeft} label="Back to settings" onClick={()=>{stopTest();setPanel("Settings");}}/>}
           <h2 id="panelTitle">{panel}</h2><Tool icon={X} label="Close" onClick={close}/>
         </div>
         {panel==="Voice mode" && <>
           <p>Friday uses your desktop microphone and local speech models. Open the desktop app to talk, or use the keyboard here.</p>
           <button className="primary" onClick={keyboard}>Type a message</button>
         </>}
+        {panel==="Speech tests" && <SpeechTests prefs={prefs} running={testing} warmStage={warmStage}
+          save={update} configure={data=>invoke("configure_detection",data)}
+          start={startTest} stop={stopTest} AudioSettings={AudioSettings} SpokenCaption={SpokenCaption}/>}
         {panel==="Settings" && <>
+          {desktop && <button className="row" disabled={voice || busy} onClick={()=>{setPanel("Speech tests");dialog.current.scrollTop=0;}}>
+            <Mic size={18}/><span>Speech tests<small>{voice || busy ? "Finish the current session first" : "Test transcription and playback locally"}</small></span><ChevronRight size={18}/>
+          </button>}
           <label>OpenCode model
             <select value={prefs.model} onChange={e=>update({model:e.target.value})}>
               <option value={defaults.model}>DeepSeek V4.1 Flash</option>
@@ -455,11 +604,7 @@ export default function Page() {
             </select>
           </label>
           <AudioSettings prefs={prefs} update={update}/>
-          <label>Microphone sensitivity
-            <select value={prefs.threshold} onChange={e=>update({threshold:Number(e.target.value)})}>
-              <option value="0.004">High</option><option value="0.008">Normal</option><option value="0.02">Low</option>
-            </select>
-          </label>
+          <Sensitivity prefs={prefs} update={update}/>
           {voice && <p>Voice changes take effect next session.</p>}
           <label>Caption font
             <select value={prefs.captionFont} onChange={e=>update({captionFont:e.target.value})}>
@@ -478,7 +623,7 @@ export default function Page() {
         </>}
         {panel==="Conversation history" && <>
           {!messages.length ? <div className="empty"><Clock3/><p>Your conversation will appear here.</p></div> :
-            <><button className="clear" disabled={busy} onClick={()=>{setMessages([]);record({type:"clear"});setError("");}}>
+            <><button className="clear" disabled={busy} onClick={()=>{setMessages([]);record({type:"clear"});clearLogs();setError("");}}>
               <Trash2 size={15}/> Clear local history</button>
             <HistoryList messages={messages} stream={stream}/></>}
         </>}
