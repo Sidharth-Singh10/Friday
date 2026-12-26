@@ -1,5 +1,7 @@
 """Turn decisions on the input audio clock, independent of GPU or network speed."""
 import re
+from collections import deque
+from math import log10
 
 FRAME_MS = 20
 MAX_QUIET_MS = 2100
@@ -12,6 +14,55 @@ UNFINISHED = re.compile(
 )
 QUESTION = re.compile(r"^(who|what|when|where|why|how|which|can|could|would|do|does|is|are|explain|tell)\b")
 ACK = {"yes", "no", "okay", "thanks", "thank you", "yes that's correct", "stop"}
+
+
+def recommend_threshold(levels):
+    # Ignore brief peaks, but reject a noisy or disconnected input instead of
+    # recommending a threshold that would never open (or stay open forever).
+    levels = sorted(levels)
+    floor = levels[len(levels)//2]
+    upper = levels[len(levels)*9//10]
+    if floor < .00001:
+        return {"error":"Very little input. Check the microphone or disable noise suppression and retry."}
+    if upper > floor*5:
+        return {"error":"Noise varied too much. Stay quiet and try again."}
+    noise_db = round(20*log10(floor))
+    target = max(noise_db+10, round(20*log10(upper))+4)
+    if target > -20:
+        return {"error":"Room noise is too loud. Reduce input gain and try again."}
+    return {"noise_db":noise_db, "recommended_db":max(-70,target)}
+
+
+class SpeechGate:
+    """Estimate background from the quietest fifth of recent 20 ms frames."""
+    def __init__(self, sensitivity, adaptive=True):
+        self.base = sensitivity
+        self.adaptive = adaptive
+        self.levels = deque(maxlen=100)
+        self.start = sensitivity if not adaptive else sensitivity / 4
+        self.run = self.frames = 0
+        self.threshold = self.start
+
+    def update(self, rms, active, interrupting):
+        self.frames += 1
+        if self.adaptive and not interrupting:
+            self.levels.append(rms)
+            if self.frames % 5 == 0 and len(self.levels) >= 20:
+                recent = sorted(list(self.levels)[-20:])
+                # A fan already running when capture starts can open the gate
+                # before we have a baseline. Only learn through a turn when
+                # the last 400 ms have been steady, not speech-like peaks.
+                steady = recent[17] <= recent[2]*1.5
+                if not active or steady:
+                    noise = recent[4] if steady else sorted(self.levels)[len(self.levels)//5]
+                    ratio = max(2, 3*self.base/.008)
+                    self.start = max(self.base/4, min(.04, noise*ratio))
+        self.threshold = max(self.base,self.start) if interrupting else self.start
+        if active and self.adaptive:
+            self.threshold *= .7
+        self.run = self.run+1 if rms > self.threshold else 0
+        # Isolated clicks should neither open the gate nor extend a pause.
+        return self.run >= 2
 
 
 class Endpoint:

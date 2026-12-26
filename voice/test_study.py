@@ -47,8 +47,9 @@ class RoutingTests(unittest.IsolatedAsyncioTestCase):
         async def write(_):
             started.set()
             await asyncio.Event().wait()
-        with patch("engine.Player") as player:
+        with patch("engine.Player",autospec=True) as player:
             sink = player.return_value.__aenter__.return_value
+            sink.cue = unittest.mock.Mock()
             sink.write.side_effect = write
             self.app.response = asyncio.create_task(self.app.reply(self.question))
             await asyncio.wait_for(started.wait(),1)

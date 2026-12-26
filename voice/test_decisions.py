@@ -64,6 +64,7 @@ class DecisionTests(unittest.IsolatedAsyncioTestCase):
              patch("engine.Player") as player, patch("prediction.predict",return_value=["one"]):
             self.app.args.output = None
             self.app.buffer.fill = AsyncMock()
+            player.return_value.__aenter__.return_value.cue = Mock()
             player.return_value.__aenter__.return_value.write.side_effect = block
             self.app.response = asyncio.create_task(self.app.reply("what is one"))
             await asyncio.wait_for(writing.wait(),1)

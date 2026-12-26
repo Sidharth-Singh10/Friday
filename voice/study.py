@@ -208,6 +208,8 @@ class Study:
         with tempfile.NamedTemporaryFile(dir=path.parent,delete=False) as f:
             sf.write(f.name,samples[start:],rate,format="WAV")
         Path(f.name).replace(path)
+        from captions import clip_starts
+        clip_starts(path,entry["answer"],samples[start:],rate,refresh=True)
 
     def prepare(self):
         from speech import phonon

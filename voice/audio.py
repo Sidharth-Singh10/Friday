@@ -48,22 +48,28 @@ def audio_routes(mic, speakers):
 
 
 @asynccontextmanager
-async def microphone(input_device=None, output_device=None):
+async def microphone(input_device=None, output_device=None, *, echo=True, suppression=True):
     prefix = f"friday_{os.getpid()}"
-    module = pactl("load-module", "module-echo-cancel", f"source_name={prefix}_in",
-                   f"sink_name={prefix}_out", "aec_method=webrtc", 'aec_args="noise_suppression=1"',
-                   *audio_routes(input_device, output_device))
+    routes = audio_routes(input_device, output_device if echo else None)
+    module = None
+    device = input_device or "@DEFAULT_SOURCE@"
+    if echo:
+        device = prefix+"_in"
+        module = pactl("load-module", "module-echo-cancel", f"source_name={device}",
+                       f"sink_name={prefix}_out", "aec_method=webrtc",
+                       f'aec_args="noise_suppression={int(suppression)}"', *routes)
     try:
         mic = await asyncio.create_subprocess_exec(
             "parec", "--raw", "--format=float32le", "--channels=1", "--rate=16000",
-            "--latency-msec=30", "--process-time-msec=10", f"--device={prefix}_in",
+            "--latency-msec=30", "--process-time-msec=10", f"--device={device}",
             stdout=asyncio.subprocess.PIPE, limit=16000)
         try:
             yield mic.stdout, prefix+"_out"
         finally:
             await terminate(mic)
     finally:
-        pactl("unload-module", module)
+        if module:
+            pactl("unload-module", module)
 
 
 class Player:
@@ -72,6 +78,20 @@ class Player:
         self.sink, self.path, self.rate = sink, path, rate
         self.process = self.file = None
         self.end = 0
+        self.on_word = None
+        self.pending = []
+        self.timers = set()
+
+    def cue(self, offset, index):
+        if self.on_word:
+            self.pending.append((offset, index))
+
+    def schedule_word(self, delay, index):
+        def notify():
+            self.timers.discard(handle)
+            self.on_word(index)
+        handle = asyncio.get_running_loop().call_later(delay, notify)
+        self.timers.add(handle)
 
     async def __aenter__(self):
         if self.path:
@@ -89,17 +109,28 @@ class Player:
         else:
             self.process.stdin.write(np.asarray(pcm,dtype="<f4").tobytes())
             await self.process.stdin.drain()
-        self.end = max(self.end, monotonic()) + len(pcm)/self.rate
+        now = monotonic()
+        start = max(self.end, now)
+        for offset, index in self.pending:
+            # Match pacat's requested 40 ms latency, not the 320 ms write-ahead.
+            self.schedule_word(start-now + offset/self.rate + (.04 if self.process else 0), index)
+        self.pending.clear()
+        self.end = start + len(pcm)/self.rate
         await asyncio.sleep(max(0,self.end-monotonic()-.32))
 
     async def __aexit__(self, exc, *_):
-        if self.file:
-            self.file.close()
-        elif self.process:
-            try:
-                if exc is None:
-                    self.process.stdin.close()
-                    if await asyncio.wait_for(self.process.wait(), 3):
-                        raise RuntimeError("Audio output failed")
-            finally:
+        try:
+            if self.file:
+                self.file.close()
+                if exc is None and self.timers:
+                    await asyncio.sleep(max(0, self.end-monotonic()))
+            elif self.process and exc is None:
+                self.process.stdin.close()
+                if await asyncio.wait_for(self.process.wait(), 3):
+                    raise RuntimeError("Audio output failed")
+        finally:
+            for timer in self.timers:
+                timer.cancel()
+            self.timers.clear()
+            if self.process:
                 await terminate(self.process)

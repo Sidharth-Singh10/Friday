@@ -7,13 +7,15 @@ ROOT = Path(os.environ.get("FRIDAY_HOME", Path.home()/".cache/friday-eou"))
 
 
 class Parakeet:
-    def __init__(self, block=2560):
+    def __init__(self, block=2560, progress=None):
         if not torch.cuda.is_available():
             raise RuntimeError("CUDA unavailable; check NVIDIA driver and PyTorch")
         if not hasattr(torch.jit, "script"):
             from torch.jit._script import script
             torch.jit.script = script
         from nemo.collections.asr.models import EncDecRNNTBPEModel
+        if progress:
+            progress()
         self.block = block
         model = EncDecRNNTBPEModel.restore_from(str(ROOT/"model.nemo"), map_location="cpu")
         model.eval().cuda()

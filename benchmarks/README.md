@@ -1,5 +1,22 @@
 # Local speech benchmark
 
+## Desktop voice startup
+
+Close Friday, then run `python benchmarks/startup.py`. The script loads one resident worker, opens the default microphone three times, and requests a stop as soon as the first 20 ms frame arrives. It prints timings as they arrive. Start and stop measure the worker command round trip, excluding the desktop UI. The `startup` events in desktop Logs also include click-to-first-frame time.
+
+On the RTX 3050 laptop, the original sequential startup reached the first microphone frame in 34,594 ms. A single resident run reached `warmed` in 32,119 ms from process launch, with the microphone closed. Times below are milliseconds; concurrent stages overlap.
+
+| Stage | Sequential | Resident |
+|---|---:|---:|
+| PyTorch | 3,101 | 3,270 |
+| NeMo import and CUDA check | 18,099 | 17,574 |
+| Parakeet restore | 6,335 | 6,672 |
+| Decoder warm-up | 5,236 | 4,294 |
+| Phonon | 507 | 2,867 |
+| Study library | 410 | 1,221 |
+
+Warm starts took 131, 123 and 127 ms. Stops took 31, 30 and 32 ms with no reply in progress. OpenCode session creation ran in parallel with activation. The script captured two connection times, 485 and 463 ms, before it stopped reading events.
+
 ## Native Parakeet endpoint test
 
 `bash benchmarks/run-eou.sh` runs [Parakeet Realtime EOU 120M v1](https://huggingface.co/nvidia/parakeet_realtime_eou_120m-v1) alone and alongside Phonon. Each process has a 65-second limit. The script uses `~/.cache/friday-eou` for the original `model.nemo`, Python environment, Phonon CUDA bindings, and audio. `eou.py --moonshine` uses the separate Moonshine control environment. Each clip is checkpointed in `results/eou-*.json`.

@@ -3,26 +3,31 @@ import argparse
 import asyncio
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import aclosing, suppress
+from contextlib import aclosing
 import json
 import os
 import re
 import sys
+from threading import Lock
 from time import monotonic
 
 import numpy as np
 import soundfile as sf
 from audio import microphone, Player
+from captions import clip_starts, play_blocks, speak
 from provider import Conversation, DEFAULT_MODEL
-from endpoint import Endpoint
+from endpoint import Endpoint, SpeechGate, recommend_threshold
 
 started = monotonic()
 output = sys.stdout
+output_lock = Lock()
 
 
 def emit(kind, **data):
-    print(json.dumps(dict(type=kind, ms=round((monotonic()-started)*1000), **data)),
-          file=output, flush=True)
+    # Parallel model loaders share the same newline-delimited event stream.
+    with output_lock:
+        print(json.dumps(dict(type=kind, ms=round((monotonic()-started)*1000), **data)),
+              file=output, flush=True)
 
 
 def split_phrase(text, final=False):
@@ -48,16 +53,18 @@ def synthesize(voice, text):
 
 
 class Engine:
-    def __init__(self, args):
+    def __init__(self, args, models=None):
         self.args = args
         self.chat = Conversation(args.model)
-        self.stt = ThreadPoolExecutor(1)
-        self.tts = ThreadPoolExecutor(1)
+        self.stt = models.stt if models else ThreadPoolExecutor(1)
+        self.tts = models.tts if models else ThreadPoolExecutor(1)
+        self.connecting = None
         self.response = None
         self.study = self.prediction = None
         self.library = None
         self.planner = self.worker = None
         self.listening = False
+        self.calibration = None
         self.history = deque(maxlen=3)
         self.recent = deque(maxlen=4)
         self.forecast = self.buffer = None
@@ -65,17 +72,20 @@ class Engine:
         self.sink = None
         self.loop = asyncio.get_running_loop()
 
-    async def load(self):
-        from speech import Parakeet, phonon
-        restored = False
+    def setup_planner(self):
         if self.args.live and not self.args.offline and self.args.study!="off":
             from planner import Planner
             self.planner = Planner(self,emit)
             if not self.args.topic and self.planner.state.get("active"):
-                restored = True
                 self.args.topic = self.planner.state["active"]
                 if not self.args.explicit_study:
                     self.args.study = "preview"
+                return True
+        return False
+
+    async def load(self):
+        from speech import Parakeet, phonon
+        restored = self.setup_planner()
         self.asr = await self.loop.run_in_executor(self.stt, Parakeet)
         if not self.args.offline:
             self.voice = await self.loop.run_in_executor(self.tts, phonon)
@@ -225,11 +235,58 @@ class Engine:
             emit("study_unavailable",message=str(error))
         return None,None
 
+    async def chunks(self,phrase):
+        chunks = synthesize(self.voice,phrase)
+        try:
+            while True:
+                pcm = await self.loop.run_in_executor(self.tts,next,chunks,None)
+                if pcm is None:
+                    break
+                yield np.array(pcm,copy=True)
+        finally:
+            await self.loop.run_in_executor(self.tts,chunks.close)
+
+    async def test_speech(self):
+        text = self.args.text.strip()
+        if not text or len(text)>500:
+            raise ValueError("Enter 1–500 characters.")
+        rate = self.voice.sample_rate
+        start = monotonic()
+        samples = 0
+        synthesis = 0
+        heard = False
+        async def audio(phrase):
+            nonlocal samples, synthesis, heard
+            then = monotonic()
+            async for pcm in self.chunks(phrase):
+                samples += len(pcm)
+                if not heard and np.max(np.abs(pcm))>.01:
+                    heard = True
+                    emit("speech_buffer",turn_ms=round((monotonic()-start)*1000))
+                yield pcm
+            synthesis += monotonic()-then
+
+        async with Player(self.args.speakers or "@DEFAULT_SINK@",self.args.output,rate) as player:
+            player.on_word = lambda index: emit("caption_word",index=index)
+            base = 0
+            while text:
+                phrase,text = split_phrase(text,final=True)
+                if phrase:
+                    await speak(player,phrase,audio(phrase),base)
+                    base += len(phrase.split())
+        if not heard:
+            raise RuntimeError("No speakable audio generated.")
+        emit("synthesis_complete",audio_ms=round(1000*samples/rate),
+             speed=round(samples/rate/synthesis,1))
+
     async def reply(self, question):
         queue = asyncio.Queue()
         start = monotonic()
         def elapsed():
             return round(1000*(monotonic()-start))
+
+        def highlight(index):
+            emit("caption_word",index=index)
 
         local = None
         if self.planner:
@@ -250,8 +307,11 @@ class Engine:
                     self.anticipate(question,entry["answer"])
                     emit("delta",text=entry["answer"],turn_ms=elapsed())
                     emit("speech_buffer",turn_ms=elapsed())
-                    for i in range(0,len(pcm),960):
-                        await player.write(pcm[i:i+960])
+                    player.on_word = highlight
+                    pack = entry.get("_pack",self.study)
+                    path = pack.path(entry) if hasattr(pack,"path") else None
+                    starts = clip_starts(path,entry["answer"],pcm,24000)
+                    await play_blocks(player,pcm,starts,0)
                 self.history.append((question,entry["answer"]))
                 self.recent.append((question,entry["answer"]))
                 emit("answered",turn_ms=elapsed())
@@ -286,6 +346,8 @@ class Engine:
                 queue.put_nowait(None)
                 return
             buffer = ""
+            if self.connecting:
+                await asyncio.shield(self.connecting)
             async with aclosing(self.chat.generate(prompt)) as stream:
                 async for delta in stream:
                     answer.append(delta)
@@ -307,22 +369,22 @@ class Engine:
             heard = False
             save_clip = bool(local and entry)
             rendered = []
+            async def audio(phrase):
+                nonlocal heard
+                async for chunk in self.chunks(phrase):
+                    if save_clip:
+                        rendered.append(chunk)
+                    if not heard and np.max(np.abs(chunk))>.01:
+                        heard = True
+                        emit("speech_buffer",turn_ms=elapsed())
+                    yield chunk
+
             async with Player(self.sink,self.args.output,self.voice.sample_rate) as player:
+                player.on_word = highlight
+                base = 0
                 while (phrase := await queue.get()) is not None:
-                    chunks = synthesize(self.voice,phrase)
-                    try:
-                        while True:
-                            pcm = await self.loop.run_in_executor(self.tts,next,chunks,None)
-                            if pcm is None:
-                                break
-                            if save_clip:
-                                rendered.append(np.array(pcm,copy=True))
-                            if not heard and np.max(np.abs(pcm))>.01:
-                                heard = True
-                                emit("speech_buffer",turn_ms=elapsed())
-                            await player.write(pcm)
-                    finally:
-                        await self.loop.run_in_executor(self.tts,chunks.close)
+                    await speak(player,phrase,audio(phrase),base)
+                    base += len(phrase.split())
                 if not heard:
                     raise RuntimeError("No speakable output")
             if save_clip:
@@ -351,27 +413,57 @@ class Engine:
             self.response.cancel()
             emit("interrupted")
 
+    def configure_detection(self,threshold=None,adaptive=True,calibrate=False):
+        if calibrate:
+            if getattr(self.args,"mode",None)=="stt":
+                self.calibration = []
+        elif threshold is not None:
+            self.args.threshold = threshold
+            self.args.adaptive = adaptive
+
     async def recognize(self, frames):
         # Barge-in is independent of the more conservative end-of-turn gate.
         pending = deque(maxlen=10)
         turn = None
-        voiced = 0
+        test = getattr(self.args,"mode",None)=="stt"
+        gate = SpeechGate(self.args.threshold,getattr(self.args,"adaptive",True))
+        peak = 0
         async for frame in frames:
-            loud = np.mean(frame**2) > self.args.threshold**2
-            voiced = voiced+1 if loud else 0
+            if (gate.base,gate.adaptive)!=(self.args.threshold,getattr(self.args,"adaptive",True)):
+                gate = SpeechGate(self.args.threshold,self.args.adaptive)
+            rms = float(np.mean(frame**2))**.5
+            interrupting = self.response is not None and not self.response.done()
+            loud = gate.update(rms,turn is not None,interrupting)
+            if test:
+                peak = max(peak,rms)
+                if gate.frames%5==0:
+                    emit("input_level",rms=peak,threshold=gate.threshold)
+                    peak = 0
+                if self.calibration is not None:
+                    if not self.calibration:
+                        turn = None
+                        self.listening = False
+                        pending.clear()
+                    self.calibration.append(rms)
+                    if len(self.calibration)==150:
+                        emit("calibration",**recommend_threshold(self.calibration))
+                        self.calibration = None
+                        gate.run = 0
+                    continue
             pending.append(frame)
             if turn is None:
-                if voiced<2:
+                if not loud:
                     continue
                 self.interrupt()
                 self.listening = True
                 self.prediction = None
                 turn = Endpoint()
                 last = monotonic()
-                emit("listening")
+                first_word = None
+                emit("listening",rms=rms,threshold=gate.threshold,detection_ms=40)
                 decode = await self.loop.run_in_executor(self.stt,self.asr.decoder)
                 audio = list(pending)
-            elif turn.native and voiced >= 2:
+            elif turn.native and loud:
                 turn.resume()
                 emit("continued",text=turn.text)
                 decode = await self.loop.run_in_executor(self.stt,self.asr.decoder)
@@ -387,8 +479,11 @@ class Engine:
                 if not turn.native:
                     raw = await self.loop.run_in_executor(self.stt,decode,samples)
                     if turn.update(raw):
-                        emit("partial",text=turn.text)
-                        self.predict(turn.text)
+                        if first_word is None:
+                            first_word = turn.age
+                        emit("partial",text=turn.text,first_ms=first_word)
+                        if not test:
+                            self.predict(turn.text)
                     if turn.native:
                         emit("endpoint_candidate",quiet_ms=turn.quiet)
             reason = turn.decision()
@@ -398,12 +493,15 @@ class Engine:
             self.listening = False
             if self.planner:
                 self.planner.idle_since = monotonic()
+            quiet = turn.quiet
             turn = None
             pending.clear()
-            voiced = 0
+            gate.run = 0
             if reason not in ("discard","limit"):
-                emit("transcript",text=text,endpoint=reason,
+                emit("transcript",text=text,endpoint=reason,quiet_ms=quiet,first_ms=first_word,
                      since_voice_ms=round((monotonic()-last)*1000))
+                if test:
+                    continue
                 if self.response:
                     await asyncio.gather(self.response,return_exceptions=True)
                 self.response = asyncio.create_task(self.reply(text))
@@ -414,33 +512,51 @@ class Engine:
                 emit("error",message="Speech exceeded the turn limit. Please repeat in shorter parts.")
             elif text:
                 emit("error",message="I missed the correction. Please repeat the question.")
+            else:
+                emit("discarded",message="Sound detected, but no words recognized.",quiet_ms=quiet)
         if not self.args.live:
             raise RuntimeError("No speech recognized in recording")
+
+    async def listen(self):
+        start = monotonic()
+        async with microphone(self.args.microphone, self.args.speakers,
+                              echo=getattr(self.args,"echo",True),
+                              suppression=getattr(self.args,"suppression",True)) as (source,self.sink):
+            profile("Audio device",start)
+            frames = capture(source)
+            first = await asyncio.wait_for(anext(frames), 4)
+            profile("First microphone frame",start)
+            emit("microphone_open")
+            if self.planner:
+                self.worker = asyncio.create_task(self.planner.run())
+
+            async def with_first():
+                yield first
+                async for frame in frames:
+                    yield frame
+            await self.recognize(with_first())
+
+    async def stop_turn(self):
+        self.interrupt()
+        self.stop_forecast()
+        if self.worker:
+            self.worker.cancel()
+        tasks = [t for t in (self.worker,self.forecast,self.response) if t]
+        if self.prediction:
+            self.prediction[1].cancel()
+            tasks.append(self.prediction[1])
+        await asyncio.gather(*tasks,return_exceptions=True)
 
     async def run(self):
         try:
             emit("loading")
             await self.load()
             if self.args.live:
-                async with microphone(self.args.microphone, self.args.speakers) as (source,self.sink):
-                    emit("microphone_open")
-                    if self.planner:
-                        self.worker = asyncio.create_task(self.planner.run())
-                    await self.recognize(capture(source))
+                await self.listen()
             else:
                 await self.recognize(recording(self.args.input))
         finally:
-            self.interrupt()
-            self.stop_forecast()
-            if self.forecast:
-                await asyncio.gather(self.forecast,return_exceptions=True)
-            if self.worker:
-                self.worker.cancel()
-                with suppress(asyncio.CancelledError):
-                    await self.worker
-            if self.response and not self.response.done():
-                with suppress(asyncio.CancelledError):
-                    await self.response
+            await self.stop_turn()
             await self.chat.close()
             self.stt.shutdown()
             self.tts.shutdown()
@@ -462,7 +578,210 @@ async def recording(path):
         yield frame
 
 
+def profile(stage,start):
+    duration = round(1000*(monotonic()-start))
+    emit("startup",stage=stage,duration_ms=duration,message=f"{stage}: {duration} ms")
+
+
+class Resident:
+    """One desktop lifetime for model weights, one Engine per microphone session."""
+    def __init__(self,args):
+        self.args = args
+        self.models = Engine(args)
+        self.warm = self.active = self.current = None
+        self.closing = set()
+
+    def preload(self):
+        if self.warm is None:
+            self.warm = asyncio.create_task(self.prepare())
+
+    async def prepare(self):
+        start = monotonic()
+        models = self.models
+        def stage(name):
+            emit("warming",message=name)
+        def recognition():
+            stage("Loading PyTorch")
+            then = monotonic()
+            from speech import Parakeet
+            profile("PyTorch",then)
+            stage("Loading speech recognition")
+            then = monotonic()
+            def imported():
+                nonlocal then
+                profile("NeMo import",then)
+                stage("Restoring Parakeet")
+                then = monotonic()
+            models.asr = Parakeet(progress=imported)
+            profile("Parakeet restore",then)
+            stage("Warming speech decoder")
+            then = monotonic()
+            models.asr.decoder()(np.zeros(2560,dtype=np.float32))
+            profile("Decoder warm-up",then)
+
+        def synthesis():
+            from speech import phonon
+            then = monotonic()
+            models.voice = phonon()
+            profile("Phonon",then)
+
+        def library():
+            then = monotonic()
+            try:
+                from library import Library
+                models.library = Library.load()
+            except Exception as error:
+                emit("study_unavailable",message=str(error))
+            profile("Study library",then)
+
+        loop = asyncio.get_running_loop()
+        results = await asyncio.gather(loop.run_in_executor(models.stt,recognition),
+            loop.run_in_executor(models.tts,synthesis),asyncio.to_thread(library),return_exceptions=True)
+        for result in results:
+            if isinstance(result,Exception):
+                emit("preload_failed",message=str(result))
+                raise result
+        profile("Background preparation",start)
+        emit("warmed")
+
+    async def connect(self,engine):
+        start = monotonic()
+        try:
+            await engine.chat.open()
+            profile("OpenCode session",start)
+        except Exception as error:
+            emit("provider_unavailable",message=str(error))
+            await engine.chat.close()
+
+    async def session(self,engine):
+        engine.asr,engine.voice = self.models.asr,self.models.voice
+        if engine.args.mode=="stt":
+            return await engine.listen()
+        if engine.args.mode=="tts":
+            return await engine.test_speech()
+        engine.setup_planner()
+        engine.library = self.models.library
+        if engine.library:
+            packs = engine.library.packs
+            engine.study = next((p for p in packs if p.topic==engine.args.topic),None)
+            if engine.args.topic and (not engine.study or not engine.study.current()):
+                try:
+                    engine.study = await asyncio.to_thread(self.models_for_topic,engine.args.topic)
+                except Exception as error:
+                    engine.study = None
+                    emit("study_unavailable",message=str(error))
+            if engine.study:
+                engine.library.activate(engine.study)
+        engine.connecting = asyncio.create_task(self.connect(engine))
+        emit("ready",model=engine.args.model)
+        await engine.listen()
+
+    def models_for_topic(self,topic):
+        from study import Study
+        packs = self.models.library.packs
+        return Study(topic,shared=packs[0] if packs else None)
+
+    async def archive(self,engine):
+        try:
+            if engine.connecting:
+                await engine.connecting
+            await engine.chat.close()
+        except Exception as error:
+            emit("archive_failed",message=str(error))
+
+    async def activate(self,settings):
+        start = monotonic()
+        emit("loading")
+        try:
+            await asyncio.shield(self.warm)
+            profile("Wait for models",start)
+            args = argparse.Namespace(**vars(self.args))
+            args.mode = settings.get("mode","voice")
+            args.adaptive = settings.get("adaptive",True)
+            if args.mode=="stt":
+                args.echo = settings.get("echo",True)
+                args.suppression = settings.get("suppression",True)
+            elif args.mode=="tts":
+                args.text = settings.get("text","")
+            for key in ("microphone","speakers","topic","threshold","model"):
+                if settings.get(key) is not None:
+                    setattr(args,key,settings[key])
+            self.current = Engine(args,self.models)
+            await self.session(self.current)
+        except Exception as error:
+            emit("error",message=str(error) or type(error).__name__)
+        finally:
+            if self.current:
+                await self.current.stop_turn()
+                task = asyncio.create_task(self.archive(self.current))
+                self.closing.add(task)
+                task.add_done_callback(self.closing.discard)
+                self.current = None
+            emit("stopped")
+
+    def start(self,settings):
+        if self.active and not self.active.done():
+            return
+        if self.warm and self.warm.done() and self.warm.exception():
+            self.warm = None
+        self.preload()
+        self.active = asyncio.create_task(self.activate(settings))
+
+    async def stop(self):
+        if self.active and not self.active.done():
+            # Allow a start immediately followed by stop to enter its finally block.
+            await asyncio.sleep(0)
+            self.active.cancel()
+            await asyncio.gather(self.active,return_exceptions=True)
+        self.active = None
+
+    async def close(self):
+        await self.stop()
+        if self.warm:
+            await asyncio.gather(self.warm,return_exceptions=True)
+        await asyncio.gather(*self.closing,return_exceptions=True)
+        self.models.stt.shutdown()
+        self.models.tts.shutdown()
+
+    async def run(self):
+        loop = asyncio.get_running_loop()
+        commands = asyncio.Queue()
+        pending = b""
+        def read():
+            nonlocal pending
+            data = os.read(sys.stdin.fileno(),65536)
+            if not data:
+                loop.remove_reader(sys.stdin)
+                commands.put_nowait(b"shutdown")
+                return
+            *lines,pending = (pending+data).split(b"\n")
+            for line in lines:
+                commands.put_nowait(line)
+        loop.add_reader(sys.stdin,read)
+        self.preload()
+        try:
+            while (line:=await commands.get())!=b"shutdown":
+                if line==b"stop":
+                    await self.stop()
+                elif line==b"interrupt":
+                    if self.current:
+                        self.current.interrupt()
+                elif line.startswith(b"{"):
+                    settings = json.loads(line)
+                    if "detection" in settings:
+                        if self.current:
+                            self.current.configure_detection(**settings["detection"])
+                    else:
+                        self.start(settings)
+        finally:
+            loop.remove_reader(sys.stdin)
+            await self.close()
+
+
 async def main(args):
+    if args.resident:
+        await Resident(args).run()
+        return
     engine = Engine(args)
     task = asyncio.create_task(engine.run())
     if args.controlled:
@@ -488,6 +807,7 @@ if __name__=="__main__":
     parser.add_argument("--speakers")
     parser.add_argument("--model",default=os.getenv("FRIDAY_MODEL",DEFAULT_MODEL))
     parser.add_argument("--controlled",action="store_true")
+    parser.add_argument("--resident",action="store_true")
     parser.add_argument("--study",choices=["off","shadow","preview"])
     parser.add_argument("--topic")
     parser.add_argument("--offline",action="store_true")
