@@ -1,7 +1,6 @@
 """Versioned study packs with exact phrasing and evidence gates for direct audio."""
 from hashlib import sha256
 import json
-import os
 import re
 from pathlib import Path
 import asyncio
@@ -11,20 +10,9 @@ import numpy as np
 import soundfile as sf
 
 from pack_paths import ROOT, PACK
+from phonon_models import voice_revision
 
 PDF = ROOT/"attention-v7.pdf"
-VOICE = "phonon-31m-en-default-24000-speed1-ptts0.10.2"
-
-
-def voice_revision():
-    override = os.getenv("FRIDAY_PHONON")
-    if override:
-        folder = Path(override)
-    else:
-        base = Path.home()/".cache/huggingface/hub/models--gradium--phonon-31m-en/snapshots"
-        folder = next(p for p in base.glob("*") if (p/"config.json").exists())
-    files = sorted(p for p in folder.iterdir() if p.is_file())
-    return VOICE + str([(str(p.resolve()),p.stat().st_mtime_ns,p.stat().st_size) for p in files])
 
 
 def digest(data):
@@ -224,6 +212,9 @@ class Study:
                 continue
             if voice is None:
                 voice = phonon()
+                self.voice = voice_revision()
+                if self.path(entry).exists():
+                    continue
             with voice.stream(entry["answer"]) as stream:
                 chunks = [np.array(x,copy=True) for x in stream]
             self.store(entry,chunks,voice.sample_rate)

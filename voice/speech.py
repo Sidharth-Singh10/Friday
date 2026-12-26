@@ -62,12 +62,5 @@ class Parakeet:
 
 def phonon():
     import ptts
-    folder = os.environ.get("FRIDAY_PHONON")
-    if not folder:
-        base = Path.home()/".cache/huggingface/hub/models--gradium--phonon-31m-en/snapshots"
-        folder = next((p for p in base.glob("*") if (p/"config.json").exists()),None)
-    if not folder:
-        raise RuntimeError("Set FRIDAY_PHONON to the Phonon 31M checkpoint directory")
-    voice = ptts.TTS(str(folder),device="cuda",lang="en")
-    voice.synth("Ready.")
-    return voice
+    from phonon_models import load
+    return load(ptts.TTS)

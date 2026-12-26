@@ -5,7 +5,8 @@ Run `npm run voice` from the repository root, wait for `microphone_open`, and sp
 The installed environment on this laptop is `~/.cache/friday-eou` (`FRIDAY_HOME` overrides it). `run.sh` expects:
 
 - `.venv/bin/python` with Python 3.12, NVIDIA NeMo Toolkit 3.1.0 with ASR dependencies, PyTorch 2.16 CUDA, NumPy and SoundFile. The benchmark's local TorchScript compatibility alias is applied only within the voice process.
-- `model.nemo` from [Parakeet Realtime EOU 120M](https://huggingface.co/nvidia/parakeet_realtime_eou_120m-v1); `xn-ptts-0.10.2/ptts-pyo3/python` containing the compiled CUDA-enabled Phonon bindings. Set `FRIDAY_PHONON` to a local Phonon 31M English directory if it isn't already in the Hugging Face cache.
+- `model.nemo` from [Parakeet Realtime EOU 120M](https://huggingface.co/nvidia/parakeet_realtime_eou_120m-v1); `xn-ptts-0.10.2/ptts-pyo3/python` containing the compiled CUDA-enabled Phonon bindings.
+- Friday prefers locally cached [Phonon 40M English](https://huggingface.co/gradium/phonon-40m-en) (CC BY-NC 4.0) and falls back to [31M English](https://huggingface.co/gradium/phonon-31m-en) (Apache 2.0) if the larger checkpoint is missing, incomplete or fails initialization. Each snapshot needs `config.json`, `tokenizer.json`, `model.safetensors` and `default-voice.safetensors`. With both installed, 40M uses the 31M speaker embedding to retain Friday's voice. Set `FRIDAY_PHONON` to pin a local model directory and its own default speaker instead. The desktop's `startup` logs show the active model. Prepared audio is keyed by checkpoint and speaker.
 - PipeWire with Pulse compatibility and WebRTC echo cancellation, `pactl`, `parec`, `pacat`, and a signed-in OpenCode v2 CLI on `PATH`.
 
 ## Model and data flow

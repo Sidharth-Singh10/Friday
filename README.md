@@ -116,7 +116,7 @@ flowchart TD
     Adapt --> LLM["OpenCode · streamed reply"]
     Live --> LLM
     LLM --> Split["Split text into speakable phrases"]
-    Split --> TTS["Phonon 31M · local CUDA synthesis"]
+    Split --> TTS["Phonon 40M · local CUDA synthesis · 31M fallback"]
     Text --> TTS
     Planner --> TTS
     PCM --> Out["Paced playback · 24 kHz mono"]

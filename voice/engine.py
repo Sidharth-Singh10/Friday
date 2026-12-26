@@ -620,10 +620,11 @@ class Resident:
             profile("Decoder warm-up",then)
 
         def synthesis():
+            import phonon_models
             from speech import phonon
             then = monotonic()
             models.voice = phonon()
-            profile("Phonon",then)
+            profile(f"Phonon {phonon_models.active.name.upper()}",then)
 
         def library():
             then = monotonic()
@@ -641,6 +642,12 @@ class Resident:
             if isinstance(result,Exception):
                 emit("preload_failed",message=str(result))
                 raise result
+        # Library indexing may have finished before TTS fell back to 31M.
+        if models.library:
+            from phonon_models import voice_revision
+            revision = voice_revision()
+            for pack in [models.library.social,*models.library.packs]:
+                pack.voice = revision
         profile("Background preparation",start)
         emit("warmed")
 
