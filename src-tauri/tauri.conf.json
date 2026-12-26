@@ -1,0 +1,16 @@
+{
+  "productName": "Friday",
+  "version": "0.1.0",
+  "identifier": "local.friday.voice",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:3000",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../out"
+  },
+  "app": {
+    "windows": [{ "title": "Friday", "width": 1120, "height": 760, "minWidth": 640, "minHeight": 500 }],
+    "security": { "csp": "default-src 'self'; script-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost" }
+  },
+  "bundle": { "active": false }
+}
