@@ -1,0 +1,536 @@
+{
+  "version": 1,
+  "pack": "voice/attention.json",
+  "description": "Development fixtures for Phase 5 follow-up prediction on the Attention Is All You Need study pack. Each case is one completed turn (question + assistant answer) plus prior turns; expected is the single most likely next study-pack entry ID, or null when no study-pack follow-up is likely.",
+  "labeling": "Hand-labeled development set, not a held-out precision gate. Labels are the most likely next question a reader would ask given the current turn and recent conversation. Off-topic and changed-intent turns are labeled null so false-positive preloads are visible. A prediction is only a preload hint; it is never permission to speak or play audio.",
+  "cases": [
+    {
+      "id": "scale-to-variance",
+      "category": "answer_followup",
+      "recent": [],
+      "question": "why divide the dot product by the square root of the key dimension",
+      "answer": "Larger key dimensions can make dot products so large that softmax gives tiny gradients. Dividing by the square root of the key dimension keeps the scores on a more consistent scale.",
+      "expected": "variance",
+      "rationale": "The answer explains large dot products and gradients; the natural next question is where the variance of the dot product comes from."
+    },
+    {
+      "id": "formula-to-scale",
+      "category": "answer_followup",
+      "recent": [],
+      "question": "what is scaled dot product attention",
+      "answer": "Take the dot product of each query with each key. Divide the scores by the square root of the key dimension, then apply softmax. The resulting weights tell you how to combine the values.",
+      "expected": "scale",
+      "rationale": "The answer names the square-root division; the next likely question is why that division is needed."
+    },
+    {
+      "id": "formula-to-additive",
+      "category": "answer_followup",
+      "recent": [],
+      "question": "what is scaled dot product attention",
+      "answer": "Take the dot product of each query with each key. Divide the scores by the square root of the key dimension, then apply softmax. The resulting weights tell you how to combine the values. Dot product is one common scoring function; additive attention is the other main option.",
+      "expected": "additive",
+      "rationale": "The answer explicitly contrasts dot-product scoring with additive attention, prompting how they differ."
+    },
+    {
+      "id": "variance-to-scale",
+      "category": "answer_followup",
+      "recent": [],
+      "question": "what is the variance of the query key dot product",
+      "answer": "Assume independent query and key components with zero mean and unit variance. Each product has variance one, so the variance of their sum equals the key dimension.",
+      "expected": "scale",
+      "rationale": "After hearing the variance equals the key dimension, the next question is why scaling by its square root fixes the softmax problem."
+    },
+    {
+      "id": "additive-to-formula",
+      "category": "answer_followup",
+      "recent": [],
+      "question": "how does additive attention differ from dot product attention",
+      "answer": "Additive attention scores a query and key with a feedforward network that has one hidden layer. Dot product attention uses their dot product, which can be computed efficiently with matrix multiplication.",
+      "expected": "formula",
+      "rationale": "The answer mentions dot product attention; the next likely question asks what scaled dot-product attention actually computes."
+    },
+    {
+      "id": "heads-to-combine",
+      "category": "answer_followup",
+      "recent": [],
+      "question": "why use multiple attention heads",
+      "answer": "Different heads can focus on different positions and features at the same time. A single head mixes the information into one weighted average, which can hide those distinctions.",
+      "expected": "combine",
+      "rationale": "After the motivation for multiple heads, the next question is how their outputs are combined."
+    },
+    {
+      "id": "combine-to-head-size",
+      "category": "answer_followup",
+      "recent": [],
+      "question": "how are attention heads combined",
+      "answer": "Each head uses its own learned projections of the queries, keys and values. The heads run in parallel. The model joins their outputs side by side, then applies one more learned linear projection. In the base Transformer there are eight parallel heads.",
+      "expected": "head-size",
+      "rationale": "The answer mentions eight heads; the next likely question asks how large each head is."
+    },
+    {
+      "id": "head-size-to-combine",
+      "category": "answer_followup",
+      "recent": [],
+      "question": "how many attention heads did the original transformer use",
+      "answer": "The base Transformer used eight heads. Each head used sixty four dimensions for queries, keys and values. That's the model width of five hundred and twelve divided by eight.",
+      "expected": "combine",
+      "rationale": "After the count and per-head dimension, the next question is how those eight heads are combined."
+    },
+    {
+      "id": "mask-to-cross",
+      "category": "answer_followup",
+      "recent": [],
+      "question": "why do we mask future tokens",
+      "answer": "Masking stops the decoder from looking ahead at the answer. Before softmax, it sets scores for future positions to negative infinity. Those positions then get zero attention weight.",
+      "expected": "cross",
+      "rationale": "The answer is about decoder self-attention; the next likely question is how decoder attention to the encoder differs."
+    },
+    {
+      "id": "cross-to-encoder",
+      "category": "answer_followup",
+      "recent": [],
+      "question": "how does encoder decoder attention work",
+      "answer": "The decoder supplies the queries. The encoder output supplies the keys and values. That lets each decoder position draw information from anywhere in the input sequence.",
+      "expected": "encoder",
+      "rationale": "The answer says the encoder supplies keys and values; the next question is how encoder self-attention itself works."
+    },
+    {
+      "id": "cross-to-mask",
+      "category": "answer_followup",
+      "recent": [],
+      "question": "where do the queries keys and values come from in cross attention",
+      "answer": "The decoder supplies the queries. The encoder output supplies the keys and values. That lets each decoder position draw information from anywhere in the input sequence.",
+      "expected": "mask",
+      "rationale": "The answer focuses on the decoder; the next likely question is why decoder self-attention masks future positions."
+    },
+    {
+      "id": "encoder-to-cross",
+      "category": "answer_followup",
+      "recent": [],
+      "question": "how does encoder self attention work",
+      "answer": "In encoder self attention, queries, keys and values all come from the same input to the layer. Each position can attend to every position in that input, including itself.",
+      "expected": "cross",
+      "rationale": "After encoder self-attention, the natural next question is how the decoder attends to the encoder."
+    },
+    {
+      "id": "encoder-to-position",
+      "category": "answer_followup",
+      "recent": [],
+      "question": "which positions can the transformer encoder attend to",
+      "answer": "In encoder self attention, queries, keys and values all come from the same input to the layer. Each position can attend to every position in that input, including itself.",
+      "expected": "position",
+      "rationale": "The answer says every position; the next likely question is how the model knows token order at all."
+    },
+    {
+      "id": "feedforward-to-embeddings",
+      "category": "answer_followup",
+      "recent": [],
+      "question": "does the transformer feed forward network share weights across positions",
+      "answer": "Each position goes through the same two linear transformations, with a rectified linear activation between them. The weights are shared across positions within a layer, but different layers learn different weights.",
+      "expected": "embeddings",
+      "rationale": "The answer discusses shared weights within a layer; the next likely question is which weights are shared in the embedding layers."
+    },
+    {
+      "id": "embeddings-to-position",
+      "category": "answer_followup",
+      "recent": [],
+      "question": "which weights are shared in the original transformer embedding layers",
+      "answer": "The original Transformer shares one weight matrix between the input embedding, the output embedding and the linear transformation just before the final softmax.",
+      "expected": "position",
+      "rationale": "The answer covers token embeddings; the next likely question is why positional encodings are added to them."
+    },
+    {
+      "id": "position-to-sinusoidal",
+      "category": "answer_followup",
+      "recent": [],
+      "question": "why do transformers need positional encoding",
+      "answer": "The original Transformer has no recurrence or convolution to tell it the order of tokens. It adds a position vector to each token embedding at the start of both the encoder and the decoder.",
+      "expected": "sinusoidal",
+      "rationale": "After why positional encoding is needed, the next question is why sine and cosine were chosen."
+    },
+    {
+      "id": "sinusoidal-to-position",
+      "category": "answer_followup",
+      "recent": [],
+      "question": "why did the transformer use sine and cosine for positional encoding",
+      "answer": "The authors thought sine and cosine could make relative positions easier to learn and might generalize to longer sequences. Learned embeddings gave nearly identical results in their experiments.",
+      "expected": "position",
+      "rationale": "The answer compares sinusoidal and learned position encodings; the next likely question returns to why positional encoding is needed at all."
+    },
+    {
+      "id": "history-heads-to-combine",
+      "category": "history_reference",
+      "recent": [
+        [
+          "why use multiple attention heads",
+          "Different heads can focus on different positions and features at the same time. A single head mixes the information into one weighted average, which can hide those distinctions."
+        ]
+      ],
+      "question": "how are they combined",
+      "answer": "Each head uses its own learned projections of the queries, keys and values. The heads run in parallel. The model joins their outputs side by side, then applies one more learned linear projection.",
+      "expected": "head-size",
+      "rationale": "The pronoun 'they' refers to the heads from the previous turn; after how they are combined, the next likely question is head size."
+    },
+    {
+      "id": "history-mask-to-cross",
+      "category": "history_reference",
+      "recent": [
+        [
+          "why do we mask future tokens",
+          "Masking stops the decoder from looking ahead at the answer. Before softmax, it sets scores for future positions to negative infinity. Those positions then get zero attention weight."
+        ]
+      ],
+      "question": "what about the attention that looks at the encoder",
+      "answer": "The decoder supplies the queries. The encoder output supplies the keys and values. That lets each decoder position draw information from anywhere in the input sequence.",
+      "expected": "encoder",
+      "rationale": "The current turn shifts from masked decoder self-attention to encoder-decoder attention; the next likely question is how encoder self-attention works."
+    },
+    {
+      "id": "history-encoder-to-cross",
+      "category": "history_reference",
+      "recent": [
+        [
+          "how does encoder self attention work",
+          "In encoder self attention, queries, keys and values all come from the same input to the layer. Each position can attend to every position in that input, including itself."
+        ]
+      ],
+      "question": "where do the queries keys and values come from in that case",
+      "answer": "In encoder self attention, queries, keys and values all come from the same input to the layer. Each position can attend to every position in that input, including itself.",
+      "expected": "cross",
+      "rationale": "The current answer restates encoder self-attention; the next likely question is how that differs from encoder-decoder attention."
+    },
+    {
+      "id": "history-position-to-sinusoidal",
+      "category": "history_reference",
+      "recent": [
+        [
+          "why do transformers need positional encoding",
+          "The original Transformer has no recurrence or convolution to tell it the order of tokens. It adds a position vector to each token embedding at the start of both the encoder and the decoder."
+        ]
+      ],
+      "question": "why sine and cosine instead of learned ones",
+      "answer": "The authors thought sine and cosine could make relative positions easier to learn and might generalize to longer sequences. Learned embeddings gave nearly identical results in their experiments.",
+      "expected": "embeddings",
+      "rationale": "The answer mentions learned embeddings; with positional encoding already covered in recent history, the next likely question is weight tying in the embedding layers."
+    },
+    {
+      "id": "history-embeddings-to-position",
+      "category": "history_reference",
+      "recent": [
+        [
+          "which weights are shared in the original transformer embedding layers",
+          "The original Transformer shares one weight matrix between the input embedding, the output embedding and the linear transformation just before the final softmax."
+        ]
+      ],
+      "question": "why add positional encodings to those embeddings",
+      "answer": "The original Transformer has no recurrence or convolution to tell it the order of tokens. It adds a position vector to each token embedding at the start of both the encoder and the decoder.",
+      "expected": "sinusoidal",
+      "rationale": "The pronoun 'those embeddings' refers to the shared token embeddings; after why positional encodings are added, the next question is why sine and cosine."
+    },
+    {
+      "id": "history-feedforward-to-embeddings",
+      "category": "history_reference",
+      "recent": [
+        [
+          "how does the position wise feed forward network work",
+          "Each position goes through the same two linear transformations, with a rectified linear activation between them. The weights are shared across positions within a layer, but different layers learn different weights."
+        ]
+      ],
+      "question": "does it share weights across positions",
+      "answer": "Each position goes through the same two linear transformations, with a rectified linear activation between them. The weights are shared across positions within a layer, but different layers learn different weights.",
+      "expected": "embeddings",
+      "rationale": "The pronoun 'it' refers to the feed-forward network; after weight sharing there, the next likely question is weight sharing in embeddings."
+    },
+    {
+      "id": "return-weather-to-heads",
+      "category": "return_to_topic",
+      "recent": [
+        [
+          "what's the weather like tomorrow",
+          "I can't check live weather here, but you can look at a local forecast."
+        ],
+        [
+          "why use multiple attention heads",
+          "Different heads can focus on different positions and features at the same time. A single head mixes the information into one weighted average, which can hide those distinctions."
+        ]
+      ],
+      "question": "how are those heads combined",
+      "answer": "Each head uses its own learned projections of the queries, keys and values. The heads run in parallel. The model joins their outputs side by side, then applies one more learned linear projection.",
+      "expected": "head-size",
+      "rationale": "After an off-topic weather turn, the conversation returns to attention heads; the next likely question is head size."
+    },
+    {
+      "id": "return-time-to-mask",
+      "category": "return_to_topic",
+      "recent": [
+        [
+          "what time is it",
+          "It's a little after four in the afternoon."
+        ]
+      ],
+      "question": "back to the paper, why do we mask future tokens",
+      "answer": "Masking stops the decoder from looking ahead at the answer. Before softmax, it sets scores for future positions to negative infinity. Those positions then get zero attention weight.",
+      "expected": "cross",
+      "rationale": "The user returns to the paper and asks about masking; the next likely question is how decoder attention to the encoder differs."
+    },
+    {
+      "id": "return-pizza-to-formula",
+      "category": "return_to_topic",
+      "recent": [
+        [
+          "can you recommend a good pizza place nearby",
+          "I don't have local recommendations."
+        ]
+      ],
+      "question": "what is scaled dot product attention",
+      "answer": "Take the dot product of each query with each key. Divide the scores by the square root of the key dimension, then apply softmax. The resulting weights tell you how to combine the values.",
+      "expected": "scale",
+      "rationale": "After an off-topic turn, the user returns to the core attention formula; the next likely question is why the square-root scaling is used."
+    },
+    {
+      "id": "correction-heads-to-head-size",
+      "category": "correction",
+      "recent": [
+        [
+          "why use multiple attention heads",
+          "Different heads can focus on different positions and features at the same time. A single head mixes the information into one weighted average, which can hide those distinctions."
+        ]
+      ],
+      "question": "actually I meant how many heads did the base transformer use",
+      "answer": "The base Transformer used eight heads. Each head used sixty four dimensions for queries, keys and values. That's the model width of five hundred and twelve divided by eight.",
+      "expected": "combine",
+      "rationale": "The user corrects the previous question to ask head count; after the answer, the next likely question is how those heads are combined."
+    },
+    {
+      "id": "correction-scale-to-variance",
+      "category": "correction",
+      "recent": [
+        [
+          "why divide the dot product by the square root of the key dimension",
+          "Larger key dimensions can make dot products so large that softmax gives tiny gradients. Dividing by the square root of the key dimension keeps the scores on a more consistent scale."
+        ]
+      ],
+      "question": "sorry, I meant what is the variance of the query key dot product",
+      "answer": "Assume independent query and key components with zero mean and unit variance. Each product has variance one, so the variance of their sum equals the key dimension.",
+      "expected": "scale",
+      "rationale": "The user corrects the question to ask about variance; after the answer, the next likely question is why scaling by the square root fixes it."
+    },
+    {
+      "id": "correction-mask-to-cross",
+      "category": "correction",
+      "recent": [
+        [
+          "why do we mask future tokens",
+          "Masking stops the decoder from looking ahead at the answer. Before softmax, it sets scores for future positions to negative infinity. Those positions then get zero attention weight."
+        ]
+      ],
+      "question": "no, I asked about encoder decoder attention",
+      "answer": "The decoder supplies the queries. The encoder output supplies the keys and values. That lets each decoder position draw information from anywhere in the input sequence.",
+      "expected": "encoder",
+      "rationale": "The user corrects the topic to encoder-decoder attention; after the answer, the next likely question is how encoder self-attention works."
+    },
+    {
+      "id": "correction-position-to-sinusoidal",
+      "category": "correction",
+      "recent": [
+        [
+          "why do transformers need positional encoding",
+          "The original Transformer has no recurrence or convolution to tell it the order of tokens. It adds a position vector to each token embedding at the start of both the encoder and the decoder."
+        ]
+      ],
+      "question": "wait, why sine and cosine specifically",
+      "answer": "The authors thought sine and cosine could make relative positions easier to learn and might generalize to longer sequences. Learned embeddings gave nearly identical results in their experiments.",
+      "expected": "embeddings",
+      "rationale": "The user narrows the question to sinusoidal encoding; after the answer mentions learned embeddings, the next likely question is weight tying."
+    },
+    {
+      "id": "combine-to-heads",
+      "category": "answer_followup",
+      "recent": [],
+      "question": "how does multi head attention work",
+      "answer": "Each head uses its own learned projections of the queries, keys and values. The heads run in parallel. The model joins their outputs side by side, then applies one more learned linear projection. Having several heads lets each one specialize.",
+      "expected": "heads",
+      "rationale": "The answer says heads can specialize; the next likely question is why multiple heads help compared with a single head."
+    },
+    {
+      "id": "attention-to-feedforward",
+      "category": "answer_followup",
+      "recent": [],
+      "question": "what comes after the attention sublayer in each transformer layer",
+      "answer": "After attention, each position goes through a position-wise feed-forward network, with residual connections and layer normalization around the sublayers.",
+      "expected": "feedforward",
+      "rationale": "The answer names the feed-forward network without explaining it; the next likely question is how that network works."
+    },
+    {
+      "id": "off-weather",
+      "category": "off_topic",
+      "recent": [],
+      "question": "what's the weather like tomorrow",
+      "answer": "I can't check live weather here, but you can look at a local forecast.",
+      "expected": null,
+      "rationale": "Off-topic; no attention entry is a likely next question."
+    },
+    {
+      "id": "off-time",
+      "category": "off_topic",
+      "recent": [],
+      "question": "what time is it",
+      "answer": "It's a little after four in the afternoon.",
+      "expected": null,
+      "rationale": "Off-topic; no attention entry is a likely next question."
+    },
+    {
+      "id": "off-pdf",
+      "category": "off_topic",
+      "recent": [],
+      "question": "how do I convert a PDF to text on Linux",
+      "answer": "You could use pdftotext from poppler-utils.",
+      "expected": null,
+      "rationale": "Off-topic utility question; no attention entry is a likely next question."
+    },
+    {
+      "id": "off-joke",
+      "category": "off_topic",
+      "recent": [],
+      "question": "tell me a joke",
+      "answer": "Why did the transformer cross the road? To attend to the other side.",
+      "expected": null,
+      "rationale": "The answer mentions a transformer as a pun, but the user's intent is a joke, not a technical follow-up."
+    },
+    {
+      "id": "off-thanks",
+      "category": "off_topic",
+      "recent": [
+        [
+          "why use multiple attention heads",
+          "Different heads can focus on different positions and features at the same time. A single head mixes the information into one weighted average, which can hide those distinctions."
+        ]
+      ],
+      "question": "thanks, that's all for now",
+      "answer": "You're welcome.",
+      "expected": null,
+      "rationale": "Closing turn; no follow-up expected."
+    },
+    {
+      "id": "off-math",
+      "category": "off_topic",
+      "recent": [],
+      "question": "what's two plus two",
+      "answer": "Four.",
+      "expected": null,
+      "rationale": "Off-topic arithmetic; no attention entry is a likely next question."
+    },
+    {
+      "id": "changed-lunch",
+      "category": "changed_intent",
+      "recent": [
+        [
+          "why use multiple attention heads",
+          "Different heads can focus on different positions and features at the same time. A single head mixes the information into one weighted average, which can hide those distinctions."
+        ]
+      ],
+      "question": "what should I have for lunch",
+      "answer": "Maybe leftovers or a quick sandwich.",
+      "expected": null,
+      "rationale": "User changes from attention to lunch."
+    },
+    {
+      "id": "changed-timer",
+      "category": "changed_intent",
+      "recent": [
+        [
+          "why do we mask future tokens",
+          "Masking stops the decoder from looking ahead at the answer. Before softmax, it sets scores for future positions to negative infinity. Those positions then get zero attention weight."
+        ]
+      ],
+      "question": "actually never mind that, can you set a timer for ten minutes",
+      "answer": "I can't control timers from this voice session.",
+      "expected": null,
+      "rationale": "User abandons the attention topic and asks for a timer."
+    },
+    {
+      "id": "changed-sports",
+      "category": "changed_intent",
+      "recent": [
+        [
+          "what is scaled dot product attention",
+          "Take the dot product of each query with each key. Divide the scores by the square root of the key dimension, then apply softmax. The resulting weights tell you how to combine the values."
+        ]
+      ],
+      "question": "sorry, forget attention for a second, who won the game last night",
+      "answer": "I don't have live sports results.",
+      "expected": null,
+      "rationale": "User explicitly drops attention and asks about sports."
+    },
+    {
+      "id": "changed-debug",
+      "category": "changed_intent",
+      "recent": [
+        [
+          "how does encoder decoder attention work",
+          "The decoder supplies the queries. The encoder output supplies the keys and values. That lets each decoder position draw information from anywhere in the input sequence."
+        ]
+      ],
+      "question": "can you help me debug my Python script instead",
+      "answer": "Sure, paste the error or describe what's failing.",
+      "expected": null,
+      "rationale": "User changes intent to debugging a script."
+    },
+    {
+      "id": "changed-capital",
+      "category": "changed_intent",
+      "recent": [
+        [
+          "why do transformers need positional encoding",
+          "The original Transformer has no recurrence or convolution to tell it the order of tokens. It adds a position vector to each token embedding at the start of both the encoder and the decoder."
+        ]
+      ],
+      "question": "what's the capital of Australia",
+      "answer": "Canberra.",
+      "expected": null,
+      "rationale": "User changes from positional encoding to geography."
+    },
+    {
+      "id": "changed-python",
+      "category": "changed_intent",
+      "recent": [
+        [
+          "why do we mask future tokens",
+          "Masking stops the decoder from looking ahead at the answer. Before softmax, it sets scores for future positions to negative infinity. Those positions then get zero attention weight."
+        ]
+      ],
+      "question": "what's the difference between a list and a tuple in Python",
+      "answer": "Lists are mutable; tuples are immutable.",
+      "expected": null,
+      "rationale": "User changes from masking to a general Python question."
+    },
+    {
+      "id": "changed-pizza",
+      "category": "changed_intent",
+      "recent": [
+        [
+          "what is the variance of the query key dot product",
+          "Assume independent query and key components with zero mean and unit variance. Each product has variance one, so the variance of their sum equals the key dimension."
+        ]
+      ],
+      "question": "can you recommend a good pizza place nearby",
+      "answer": "I don't have local recommendations.",
+      "expected": null,
+      "rationale": "User changes from variance to a local recommendation request."
+    },
+    {
+      "id": "changed-calendar",
+      "category": "changed_intent",
+      "recent": [
+        [
+          "which weights are shared in the original transformer embedding layers",
+          "The original Transformer shares one weight matrix between the input embedding, the output embedding and the linear transformation just before the final softmax."
+        ]
+      ],
+      "question": "remind me to call Alex at five",
+      "answer": "I can't set reminders from this voice session.",
+      "expected": null,
+      "rationale": "User changes from embeddings to a reminder request."
+    }
+  ]
+}
