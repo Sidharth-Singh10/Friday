@@ -421,13 +421,74 @@ class Engine:
             self.args.threshold = threshold
             self.args.adaptive = adaptive
 
-    async def recognize(self, frames):
+    async def acknowledge(self):
+        try:
+            emit("wake_ack",message="Yes, boss!")
+            async with Player(self.sink,None,self.voice.sample_rate) as player:
+                await play_blocks(player,self.ack,[],0)
+        except Exception as error:
+            emit("ack_failed",message=str(error))
+        finally:
+            emit("wake_waiting")
+
+    async def wake_loop(self,frames):
+        from wake import WakeListener
+        listener = WakeListener(self.spotter,self.args.phrases,emit)
+        while (seed:=await listener.wait(frames,self)) is not None:
+            if self.args.mode=="wake_test":
+                continue
+            self.manual_wake = False
+            self.interrupt()
+            if self.response:
+                await asyncio.gather(self.response,return_exceptions=True)
+            emit("wake_active")
+            self.response = None
+            self.listening = True
+            self.prediction = None
+            self.ack_task = None
+            try:
+                await self.recognize(frames,seed)
+            finally:
+                self.listening = False
+                await self.stop_ack()
+
+    async def wake_reply(self,text):
+        try:
+            await self.reply(text)
+        finally:
+            emit("standby")
+
+    async def stop_ack(self):
+        if self.ack_task:
+            self.ack_task.cancel()
+            await asyncio.gather(self.ack_task,return_exceptions=True)
+            self.ack_task = None
+
+    async def recognize(self, frames, wake_seed=None):
         # Barge-in is independent of the more conservative end-of-turn gate.
         pending = deque(maxlen=10)
         turn = None
         test = getattr(self.args,"mode",None)=="stt"
         gate = SpeechGate(self.args.threshold,getattr(self.args,"adaptive",True))
         peak = 0
+        confirming = False
+        if wake_seed:
+            from wake import command
+            decode,raw = wake_seed
+            confirming = True
+            turn = Endpoint()
+            turn.update(raw)
+            first_word = None
+            last = monotonic()
+            audio = []
+            remaining = self.args.wake_timeout*50
+            if decode is None:
+                confirming = False
+                turn = None
+                emit("wake_waiting")
+            elif turn.text:
+                emit("partial",text=turn.text,first_ms=0)
+                first_word = 0
         async for frame in frames:
             if (gate.base,gate.adaptive)!=(self.args.threshold,getattr(self.args,"adaptive",True)):
                 gate = SpeechGate(self.args.threshold,self.args.adaptive)
@@ -451,6 +512,16 @@ class Engine:
                         gate.run = 0
                     continue
             pending.append(frame)
+            if wake_seed and turn is None:
+                if not loud:
+                    if self.ack_task and not self.ack_task.done():
+                        continue
+                    remaining -= 1
+                    if remaining<=0:
+                        emit("wake_timeout")
+                        return
+                    continue
+                await self.stop_ack()
             if turn is None:
                 if not loud:
                     continue
@@ -464,8 +535,12 @@ class Engine:
                 decode = await self.loop.run_in_executor(self.stt,self.asr.decoder)
                 audio = list(pending)
             elif turn.native and loud:
-                turn.resume()
-                emit("continued",text=turn.text)
+                confirming = False
+                if turn.text:
+                    turn.resume()
+                    emit("continued",text=turn.text)
+                else:
+                    turn = Endpoint()
                 decode = await self.loop.run_in_executor(self.stt,self.asr.decoder)
                 audio = list(pending)
             else:
@@ -478,6 +553,11 @@ class Engine:
                 del audio[:8]
                 if not turn.native:
                     raw = await self.loop.run_in_executor(self.stt,decode,samples)
+                    if confirming:
+                        raw = command(raw,self.args.phrases)
+                        if raw is None:
+                            emit("wake_rejected")
+                            return
                     if turn.update(raw):
                         if first_word is None:
                             first_word = turn.age
@@ -486,6 +566,16 @@ class Engine:
                             self.predict(turn.text)
                     if turn.native:
                         emit("endpoint_candidate",quiet_ms=turn.quiet)
+            if confirming and not turn.text and turn.quiet>=260:
+                confirming = False
+                turn = None
+                pending.clear()
+                gate.run = 0
+                if self.args.acknowledge:
+                    self.ack_task = asyncio.create_task(self.acknowledge())
+                else:
+                    emit("wake_waiting")
+                continue
             reason = turn.decision()
             if not reason:
                 continue
@@ -504,6 +594,9 @@ class Engine:
                     continue
                 if self.response:
                     await asyncio.gather(self.response,return_exceptions=True)
+                if wake_seed:
+                    self.response = asyncio.create_task(self.wake_reply(text))
+                    return
                 self.response = asyncio.create_task(self.reply(text))
                 if not self.args.live:
                     await self.response
@@ -514,6 +607,8 @@ class Engine:
                 emit("error",message="I missed the correction. Please repeat the question.")
             else:
                 emit("discarded",message="Sound detected, but no words recognized.",quiet_ms=quiet)
+            if wake_seed:
+                return
         if not self.args.live:
             raise RuntimeError("No speech recognized in recording")
 
@@ -527,14 +622,25 @@ class Engine:
             first = await asyncio.wait_for(anext(frames), 4)
             profile("First microphone frame",start)
             emit("microphone_open")
-            if self.planner:
+            if self.planner and not self.worker:
                 self.worker = asyncio.create_task(self.planner.run())
 
+            wake = getattr(self.args,"mode",None) in ("wake","wake_test")
             async def with_first():
                 yield first
-                async for frame in frames:
+                if not wake:
+                    async for frame in frames:
+                        yield frame
+                    return
+                while True:
+                    # A suspended PipeWire source may stall without sending EOF.
+                    async with asyncio.timeout(5):
+                        frame = await anext(frames)
                     yield frame
-            await self.recognize(with_first())
+            if wake:
+                await self.wake_loop(with_first())
+            else:
+                await self.recognize(with_first())
 
     async def stop_turn(self):
         self.interrupt()
@@ -662,6 +768,21 @@ class Resident:
 
     async def session(self,engine):
         engine.asr,engine.voice = self.models.asr,self.models.voice
+        wake = engine.args.mode in ("wake","wake_test")
+        if wake:
+            from wake import Spotter
+            engine.spotter = await asyncio.to_thread(Spotter,engine.args.wake_threshold)
+            if engine.args.mode=="wake_test":
+                from wake_platform import supervise
+                return await supervise(engine,emit)
+            if engine.args.acknowledge:
+                if not hasattr(self.models,"ack"):
+                    def render():
+                        pcm = engine.voice.synth("Yes, boss!")
+                        onset = np.flatnonzero(abs(pcm)>.01)
+                        return pcm[max(0,int(onset[0])-720):]
+                    self.models.ack = await engine.loop.run_in_executor(engine.tts,render)
+                engine.ack = self.models.ack
         if engine.args.mode=="stt":
             return await engine.listen()
         if engine.args.mode=="tts":
@@ -679,8 +800,12 @@ class Resident:
                     emit("study_unavailable",message=str(error))
             if engine.study:
                 engine.library.activate(engine.study)
-        engine.connecting = asyncio.create_task(self.connect(engine))
+        if not wake:
+            engine.connecting = asyncio.create_task(self.connect(engine))
         emit("ready",model=engine.args.model)
+        if wake:
+            from wake_platform import supervise
+            return await supervise(engine,emit)
         await engine.listen()
 
     def models_for_topic(self,topic):
@@ -705,6 +830,14 @@ class Resident:
             args = argparse.Namespace(**vars(self.args))
             args.mode = settings.get("mode","voice")
             args.adaptive = settings.get("adaptive",True)
+            if args.mode in ("wake","wake_test"):
+                wake = settings.get("wake") or {}
+                args.phrases = set(wake.get("phrases",["hey friday","hi friday"])) & {"hey friday","hi friday"}
+                if not args.phrases:
+                    raise ValueError("Choose at least one wake phrase.")
+                args.wake_timeout = max(3,min(20,int(wake.get("timeout",8))))
+                args.wake_threshold = max(.1,min(.6,float(wake.get("threshold",.25))))
+                args.acknowledge = wake.get("acknowledge",True)
             if args.mode=="stt":
                 args.echo = settings.get("echo",True)
                 args.suppression = settings.get("suppression",True)
@@ -770,6 +903,9 @@ class Resident:
             while (line:=await commands.get())!=b"shutdown":
                 if line==b"stop":
                     await self.stop()
+                elif line==b"wake":
+                    if self.current and self.current.args.mode=="wake" and not self.current.listening:
+                        self.current.manual_wake = True
                 elif line==b"interrupt":
                     if self.current:
                         self.current.interrupt()

@@ -1,6 +1,8 @@
 # Friday voice · Linux development setup
 
-Run `npm run voice` from the repository root, wait for `microphone_open`, and speak. Use Ctrl+C to stop. The first launch loads both CUDA models; they stay resident for subsequent turns. `npm run tauri dev` starts the desktop shell separately. It does not open the microphone automatically.
+Run `npm run voice` from the repository root, wait for `microphone_open`, and speak. Use Ctrl+C to stop. The first launch loads both CUDA models; they stay resident for subsequent turns. `npm run tauri dev` starts the desktop shell separately. It opens the microphone automatically only if you previously enabled Always On.
+
+For [Always On](../README.md#always-on--wayland), run `bash voice/setup-wake.sh` after creating the voice environment. This uses `uv` to install sherpa-onnx and checks the archive checksum before extracting the English GigaSpeech keyword model under `FRIDAY_HOME`. Linux needs PipeWire/Pulse, `loginctl`, AppIndicator and a tray host. For Hyprland, configure your session manager to run XDG autostart entries if using login startup.
 
 The installed environment on this laptop is `~/.cache/friday-eou` (`FRIDAY_HOME` overrides it). `run.sh` expects:
 
@@ -27,6 +29,7 @@ Stop normal voice mode and choose **Settings → Speech tests** in the desktop a
 
 - **STT · Microphone:** Start listening, pause briefly, say “What is attention?”, then pause again. The bar shows the highest 20 ms RMS in the last 100 ms, in dBFS. The white line is the current detection threshold. The gate requires 40 ms above threshold; first text and end pause are measured on the input audio clock. Stop before changing devices or expanding **Audio processing**. Turn echo cancellation off to bypass the entire WebRTC chain, including noise suppression.
 - **TTS · Speaker:** Select a speaker and type up to 500 characters. Speak or replay to check pronunciation, caption timing, first non-quiet buffer time and synthesis speed. This path does not open the microphone.
+- **Wake words:** Stop any active voice session, then test the selected wake phrases and sensitivity. The test displays the last detection and local verification time without playing audio or calling OpenCode.
 
 In normal mode **Listening** means the microphone is open, **Hearing** means the gate opened, and **Transcribing** means the recognizer returned partial text. Adaptive detection lowers the threshold in quiet rooms and uses a lower threshold within a turn. Interruptions still require at least the configured sensitivity threshold. Isolated 20 ms peaks do not restart the silence timer.
 
