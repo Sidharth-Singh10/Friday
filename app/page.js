@@ -16,8 +16,12 @@ import "./friday.css";
 
 const captionFonts = ["Georgia","Space Grotesk","Manrope","IBM Plex Mono"];
 const defaults = { model:"opencode-go/deepseek-v4.1-flash#low", threshold:.008, captionFont:"Georgia",
+  detail:"medium", companion:false,
+  alwaysOn:false, wake:{phrases:["hey friday","hi friday"],threshold:.25,timeout:8,acknowledge:true},
   captions:true, motion:true, remember:false, topic:"", microphone:"", speakers:"", adaptive:true, manualDb:-42 };
 const states = {
+  standby:"Standby", wake_active:"Hearing", wake_waiting:"Hearing", wake_ack:"Yes, boss!",
+  wake_paused:"Microphone paused", wake_retry:"Reconnecting microphone…",
   loading:"Starting", microphone_open:"Ready", listening:"Listening",
   transcript:"Thinking", speech_buffer:"Speaking", interrupted:"Ready",
   answered:"Ready", stopped:"Sleeping", error:"Ready", discarded:"Ready",
@@ -158,7 +162,7 @@ function SpokenCaption({text,word}) {
 
 function Prompt({stream,latest,status,headline,show}) {
   const live = useSyncExternalStore(stream.subscribe,stream.read,stream.read);
-  const caption = live?.body || (status==="Hearing" ? "" : latest?.body);
+  const caption = live?.body || (["Hearing","Standby","Yes, boss!","Microphone paused","Reconnecting microphone…"].includes(status) ? "" : latest?.body);
   return caption && status!=="Sleeping" ?
     <button className="excerpt" onClick={()=>show("Conversation history")}
       aria-label={live?.who ? `${status}: ${caption}` : undefined}>
@@ -229,6 +233,9 @@ export default function Page() {
   const [learning, setLearning] = useState("");
   const [studyError, setStudyError] = useState("");
   const [loaded, setLoaded] = useState(false);
+  const [login,setLogin] = useState(null);
+  const restored = useRef(false);
+  const changeWake = patch=>update({wake:{...prefs.wake,...patch}});
   const busy = testing || phase==="Starting" || phase==="Stopping" || phase==="Thinking" || phase==="Speaking";
   const latest = messages.at(-1);
   const savedHistory = prefs.remember ? messages : null;
@@ -304,11 +311,53 @@ export default function Page() {
   },[activity,drawer]);
 
   useEffect(captureLogs,[]);
+  const companionChannel = useRef(null);
+  const publishCompanion = useEffectEvent(()=>{
+    if (!prefs.companion) {
+      companionChannel.current?.postMessage(null);
+      return;
+    }
+    const live = stream.read();
+    companionChannel.current?.postMessage({
+      phase,voice,testing,motion:prefs.motion,alwaysOn:prefs.alwaysOn,
+      caption:prefs.captions && live?.who && live.word!=null ?
+        live.body.trim().split(/\s+/).slice(Math.max(0,live.word-3),live.word+1).join(" ") : "",
+    });
+  });
+  const companionAction = useEffectEvent(action=>{
+    if (action==="ready") return publishCompanion();
+    if (action==="hide") return update({companion:false});
+    if (action!=="talk" || testing || typing || phase==="Stopping") return;
+    if (voice && prefs.alwaysOn) {
+      if (phase==="Standby") invoke("companion",{action:"wake"}).catch(err=>setError(String(err)));
+      else if (phase==="Thinking" || phase==="Speaking") voiceCommand("interrupt_voice").catch(err=>setError(String(err)));
+      return;
+    }
+    toggle();
+  });
+  useEffect(()=>{
+    if (!desktop) return;
+    const channel = new BroadcastChannel("friday-companion");
+    companionChannel.current=channel;
+    channel.onmessage=e=>companionAction(e.data);
+    const unsubscribe = stream.subscribe(()=>publishCompanion());
+    return ()=>{unsubscribe();channel.close();companionChannel.current=null;};
+  },[desktop,stream]);
+  useEffect(()=>{
+    if (desktop && loaded) publishCompanion();
+  },[desktop,loaded,phase,voice,testing,prefs.companion,prefs.motion,prefs.captions,prefs.alwaysOn]);
+  useEffect(()=>{
+    if (!desktop || !loaded) return;
+    invoke("companion",{action:prefs.companion?"show":"hide"}).catch(err=>{
+      setError(String(err));
+      if (prefs.companion) setPrefs(p=>({...p,companion:false}));
+    });
+  },[desktop,loaded,prefs.companion]);
   useEffect(() => {
-    const stop = animate(stage.current);
     const dispose = paintDust(dust.current);
     try {
       const saved = JSON.parse(localStorage.getItem("friday.settings") || "{}");
+      delete saved.avatar;
       setPrefs({...defaults,...saved});
       if (saved.remember) {
         const history = JSON.parse(localStorage.getItem("friday.history") || "[]");
@@ -316,8 +365,11 @@ export default function Page() {
       }
     } catch { setError("Could not restore your settings.");logEvent({type:"storage",level:"error",message:"Restore failed"}); }
     setLoaded(true);
-    return () => {stop();dispose();};
+    return dispose;
   }, []);
+  useEffect(()=>{
+    if (loaded) return animate(stage.current, prefs.detail);
+  }, [loaded, prefs.detail]);
   useEffect(()=>{
     if (!loaded) return;
     try {
@@ -342,6 +394,8 @@ export default function Page() {
         return;
       }
       logEvent(e);
+      if (e.type==="hide_companion") {setPrefs(p=>({...p,companion:false}));return;}
+      if (e.type==="tray_stop") {setPrefs(p=>({...p,alwaysOn:false}));return;}
       if (e.type==="warming") {setWarmStage(e.message);return;}
       if (e.type==="warmed" || e.type==="preload_failed") {setWarmStage("");return;}
       if (e.type==="startup" || e.type==="ready") return;
@@ -391,7 +445,9 @@ export default function Page() {
       if (e.type==="error" || e.type==="discarded") setError(e.message);
       if (e.type==="listening") setError("");
       if (e.type==="transcript") add("You",e.text);
-      if (e.type==="stopped") {activation.current=null;setVoice(false);}
+      if (e.type==="wake_active" || e.type==="wake_paused" || e.type==="standby") stream.publish(null);
+      if (e.type==="wake_active" || e.type==="microphone_open") setError("");
+      if (e.type==="stopped") {activation.current=null;setVoice(false);setPrefs(p=>({...p,alwaysOn:false}));}
       if (e.type==="study_ready") setPrefs(p=>({...p,topic:e.topic}));
       if (e.type==="study_failed") setError(`Could not prepare ${e.topic}.`);
       if (states[e.type]) setPhase(prev=>prev==="Stopping" && e.type!=="stopped" ? prev : states[e.type]);
@@ -399,6 +455,7 @@ export default function Page() {
       if (disposed) return stop();
       unsubscribe=stop;
       setDesktop(true);
+      invoke("login_start").then(setLogin).catch(err=>setError(String(err)));
       voiceCommand("prepare_voice").catch(()=>setWarmStage(""));
     })
       .catch(reason=>{setError(String(reason));logEvent({type:"voice_listener",level:"error",message:String(reason)});});
@@ -432,7 +489,7 @@ export default function Page() {
     });
   }
 
-  async function toggle() {
+  async function toggle(always=false) {
     if (phase==="Stopping" || (!voice && busy)) return;
     if (!desktop) return show("Voice mode");
     setError("");
@@ -444,13 +501,22 @@ export default function Page() {
         setTyping(false);
         setVoice(true);
         await voiceCommand("start_voice",{model:prefs.model,topic:prefs.topic || null,...detection(prefs),
+          test:always===true ? {mode:"wake",wake:prefs.wake} : null,
           microphone:prefs.microphone || null,speakers:prefs.speakers || null});
+        update({alwaysOn:always===true});
       }
     } catch (reason) {
-      if (!voice) activation.current=null;
+      if (!voice) {activation.current=null;update({alwaysOn:false});}
       setError(String(reason));setVoice(voice);setPhase(voice?"Ready":"");
     }
   }
+
+  const resumeWake = useEffectEvent(()=>{if (prefs.alwaysOn && !voice) toggle(true);});
+  useEffect(()=>{
+    if (!desktop || !loaded || restored.current) return;
+    restored.current=true;
+    resumeWake();
+  },[desktop,loaded]);
 
   const onKey = useEffectEvent(e=>{
       if (e.repeat || dialog.current.open || e.target.closest("input,textarea,select")) return;
@@ -570,7 +636,8 @@ export default function Page() {
           <Tool icon={Captions} label={prefs.captions?"Hide captions":"Show captions"}
             aria-pressed={prefs.captions} onClick={()=>update({captions:!prefs.captions})}/>
         </div>}
-        <div className="hint">{typing ? "Enter to send" : voice ? "Tap to end voice mode" :
+        <div className="hint">{typing ? "Enter to send" : phase==="Standby" ?
+          `Say ${prefs.wake.phrases.map(p=>p==="hi friday"?"“Hi Friday”":"“Hey Friday”").join(" or ")} · Tap to stop` : voice ? "Tap to end voice mode" :
           <>Tap to talk <span>or press <kbd>Space</kbd></span></>}</div>
       </section>
       <div className="shade" aria-hidden="true" onClick={()=>inspect(false)}/>
@@ -594,9 +661,43 @@ export default function Page() {
           save={update} configure={data=>invoke("configure_detection",data)}
           start={startTest} stop={stopTest} AudioSettings={AudioSettings} SpokenCaption={SpokenCaption}/>}
         {panel==="Settings" && <>
+          {desktop && <>
+            <label>Desktop companion<input type="checkbox" role="switch" checked={prefs.companion}
+              onChange={e=>update({companion:e.target.checked})}/></label>
+            {prefs.companion && <p>Drag Friday to move. Click to talk, double-click to open the app, or right-click to hide.</p>}
+            <label>Always On<input type="checkbox" role="switch" checked={prefs.alwaysOn}
+              disabled={phase==="Stopping" || (voice ? !prefs.alwaysOn : busy)}
+              onChange={e=>toggle(e.target.checked)}/></label>
+            <details>
+              <summary>Wake phrases &amp; startup</summary>
+              <p>Always On keeps the microphone open in the tray. Stop it to edit wake settings. Listening pauses when Linux reports a locked session.</p>
+              {defaults.wake.phrases.map(phrase=><label key={phrase}>{phrase==="hey friday"?"Hey Friday":"Hi Friday"}
+                <input type="checkbox" role="switch" checked={prefs.wake.phrases.includes(phrase)}
+                  disabled={voice || (prefs.wake.phrases.length===1 && prefs.wake.phrases.includes(phrase))}
+                  onChange={e=>changeWake({phrases:e.target.checked?[...prefs.wake.phrases,phrase]:prefs.wake.phrases.filter(p=>p!==phrase)})}/>
+              </label>)}
+              <label>Reply “Yes, boss!”<input type="checkbox" role="switch" checked={prefs.wake.acknowledge}
+                disabled={voice} onChange={e=>changeWake({acknowledge:e.target.checked})}/></label>
+              <label>Wake sensitivity · {Math.round(100-100*prefs.wake.threshold)}%
+                <input type="range" min="40" max="90" step="5" disabled={voice} value={100-100*prefs.wake.threshold}
+                  onChange={e=>changeWake({threshold:(100-Number(e.target.value))/100})}/></label>
+              <label>Wait for speech · {prefs.wake.timeout} s<input type="range" min="3" max="20" disabled={voice}
+                value={prefs.wake.timeout} onChange={e=>changeWake({timeout:Number(e.target.value)})}/></label>
+              <label>Start Friday on login<input type="checkbox" role="switch" checked={!!login} disabled={login===null}
+                onChange={e=>invoke("login_start",{enabled:e.target.checked}).then(setLogin).catch(err=>setError(String(err)))}/></label>
+            </details>
+          </>}
           {desktop && <button className="row" disabled={voice || busy} onClick={()=>{setPanel("Speech tests");dialog.current.scrollTop=0;}}>
             <Mic size={18}/><span>Speech tests<small>{voice || busy ? "Finish the current session first" : "Test transcription and playback locally"}</small></span><ChevronRight size={18}/>
           </button>}
+          <label>Particle detail
+            <select value={prefs.detail} onChange={e=>update({detail:e.target.value})}>
+              <option value="low">Low · 48k</option>
+              <option value="medium">Medium · 108k</option>
+              <option value="high">High · 240k</option>
+              <option value="ultra">Ultra · 480k</option>
+            </select>
+          </label>
           <label>OpenCode model
             <select value={prefs.model} onChange={e=>update({model:e.target.value})}>
               <option value={defaults.model}>DeepSeek V4.1 Flash</option>

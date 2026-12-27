@@ -44,6 +44,7 @@ export function SpeechTests({prefs,save,configure,running,start,stop,warmStage,A
   const [state,setState] = useState({});
   const [history,setHistory] = useState([]);
   const stt = mode==="stt";
+  const wake = mode==="wake_test";
   const update = changes=>{
     setOptions(old=>({...old,...changes}));
     setSaved(false);
@@ -61,6 +62,11 @@ export function SpeechTests({prefs,save,configure,running,start,stop,warmStage,A
   }
   function receive(e) {
     switch(e.type) {
+      case "standby": patch({status:"Standby"}); break;
+      case "wake_paused": patch({status:"Microphone paused"}); break;
+      case "wake_retry": patch({status:"Reconnecting…"}); break;
+      case "wake_detected": patch({hit:`Detected “${e.phrase}” · ${e.verify_ms} ms verification`}); break;
+      case "wake_rejected": patch({hit:"Candidate rejected"}); break;
       case "input_level": setMeter(e); break;
       case "calibration": setCal(e); break;
       case "microphone_open": patch({status:"Listening"}); break;
@@ -85,19 +91,19 @@ export function SpeechTests({prefs,save,configure,running,start,stop,warmStage,A
     setState({});
     setMeter(null);
     start({microphone:microphone || null,speakers:speakers || null,...detection(options),
-      test:stt ? {mode,echo,suppression} : {mode,text:text.trim()}},receive);
+      test:wake ? {mode,wake:prefs.wake} : stt ? {mode,echo,suppression} : {mode,text:text.trim()}},receive);
   }
   return <section className="speechTests">
     <div className="testSwitch">
-      {["stt","tts"].map(key=><button key={key} disabled={running} aria-pressed={mode===key}
+      {["stt","tts","wake_test"].map(key=><button key={key} disabled={running} aria-pressed={mode===key}
         onClick={()=>{setMode(key);setState({});setMeter(null);}}>
-        {key==="stt"?"STT · Microphone":"TTS · Speaker"}
+        {key==="wake_test"?"Wake words":key==="stt"?"STT · Microphone":"TTS · Speaker"}
       </button>)}
     </div>
-    {!running && <p>{stt?"Start listening to see the meter and calibrate your mic.":"Type what Friday should read aloud. The mic stays off."}</p>}
+    {!running && <p>{wake?`Say ${prefs.wake.phrases.join(" or ")}. Local detection only, no replies.`:stt?"Start listening to see the meter and calibrate your mic.":"Type what Friday should read aloud. The mic stays off."}</p>}
     <fieldset disabled={running} hidden={stt && running}>
-      <AudioSettings mode={mode} prefs={options} update={update}/>
-      {stt ? <>
+      <AudioSettings mode={wake?"stt":mode} prefs={options} update={update}/>
+      {wake ? null : stt ? <>
         <details>
           <summary>Audio processing</summary>
           {[["echo","Echo cancellation"],["suppression","Noise suppression"]].map(([key,name])=>{
@@ -110,8 +116,8 @@ export function SpeechTests({prefs,save,configure,running,start,stop,warmStage,A
         onChange={e=>{setText(e.target.value);setState({});}}/>}
     </fieldset>
     <div className="testActions">
-      <button className="primary" disabled={!running && !stt && !text.trim()} onClick={run}>
-        {running?"Stop":stt?"Start listening":state.speed?"Replay":"Speak"}
+      <button className="primary" disabled={!running && mode==="tts" && !text.trim()} onClick={run}>
+        {running?"Stop":stt || wake?"Start listening":state.speed?"Replay":"Speak"}
       </button>
       <span role="status">{running ? cal?.busy ? "Measuring… Stay quiet for 3 seconds." : state.status || warmStage || "Starting…" : "Stopped"}</span>
     </div>
@@ -137,7 +143,7 @@ export function SpeechTests({prefs,save,configure,running,start,stop,warmStage,A
       </div>}
     </>}
     {state.error && <p role="alert">{state.error}</p>}
-    {stt ? <>
+    {wake ? <p role="status">{state.hit}</p> : stt ? <>
       {state.partial && <p className="captionPreview">{state.partial}</p>}
       {state.detection && <small>Gate {state.detection} ms · First text {state.first ?? "—"} ms · End pause {state.quiet ?? "—"} ms</small>}
       {!!history.length && <>

@@ -203,6 +203,8 @@ input:checked::before {transform:translateX(16px);background:#261e13}
 .testSwitch,.testActions,.testLevel>div:first-child {display:flex;align-items:center;gap:12px;font-size:13px}
 .testSwitch {padding:4px;background:#090a0c;border-radius:12px;gap:4px}
 .testSwitch button {flex:1;padding:10px 0;border-radius:9px}
+.stage[data-phase="Standby"] canvas {opacity:.56}
+.stage[data-phase="Hearing"] canvas {filter:brightness(1.18)}
 .testSwitch [aria-pressed=true] {color:var(--gold);background:#292624;opacity:1}
 .testActions {margin:14px 0;color:#cec9c2}
 .testActions button {margin:0;flex:none}

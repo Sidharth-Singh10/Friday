@@ -9,7 +9,13 @@
     "frontendDist": "../out"
   },
   "app": {
-    "windows": [{ "title": "Friday", "width": 1120, "height": 760, "minWidth": 640, "minHeight": 500 }],
+    "windows": [
+      { "title": "Friday", "width": 1120, "height": 760, "minWidth": 640, "minHeight": 500 },
+      { "label": "companion", "title": "Friday Companion", "url": "companion",
+        "width": 200, "height": 200, "visible": false, "focus": false,
+        "resizable": false, "decorations": false, "transparent": true,
+        "shadow": false, "skipTaskbar": true, "alwaysOnTop": true, "visibleOnAllWorkspaces": true }
+    ],
     "security": { "csp": "default-src 'self'; script-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost" }
   },
   "bundle": { "active": false }

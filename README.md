@@ -8,7 +8,7 @@ The next time you ask a question, Friday may already have a useful passage, a re
 
 **Prepare early. Speak only after the question is clear.**
 
-[Get started](#get-started) · [Architecture](#architecture) · [Measurements](#what-weve-measured) · [Voice setup](voice/README.md)
+[Get started](#get-started) · [Desktop companion](#floating-desktop-companion) · [Always On](#always-on--wayland) · [Architecture](#architecture) · [Measurements](#what-weve-measured) · [Voice setup](voice/README.md)
 
 ## Why build this?
 
@@ -50,11 +50,21 @@ npm run tauri build
 
 The executable uses the Python worker from this checkout and the speech models installed on your machine. Keep both in place. For a terminal-only session, use `npm run voice`.
 
+### Using Friday alongside other apps
+
+The two desktop settings work independently. **Desktop companion** gives you a floating control without turning on the microphone. **Always On** keeps the microphone listening for a wake phrase, even with the main window closed.
+
+1. On Hyprland, enable **Settings → Desktop companion**. Drag the golden face from the bottom-right corner to wherever you want it.
+2. For hands-free use, run `bash voice/setup-wake.sh` once, then check both phrases in **Settings → Speech tests → Wake words**. Stop the test and enable **Always On**.
+3. Say **“Hey Friday, what is attention?”** for a direct answer, or say **“Hi Friday”**, wait for **“Yes, boss!”**, then ask. You can also click the companion to skip the wake phrase.
+
+Use **Stop microphone** in the tray to keep the companion visible without listening. **Quit Friday** closes both windows and releases the voice models.
+
 ## Architecture
 
 ### 1. The desktop and the speech engine
 
-The desktop starts preparing the speech models at launch and keeps them in GPU memory between voice sessions. The microphone opens only when you start voice mode. Stopping closes the microphone and ends the conversation; quitting Friday releases the models. Keyboard questions and library actions use short-lived requests.
+The desktop starts preparing the speech models at launch and keeps them in GPU memory between voice sessions. The microphone stays off until you start voice mode or opt into Always On. Stopping closes the microphone and ends the conversation; quitting Friday releases the models. Keyboard questions and library actions use short-lived requests.
 
 Filter **Logs → Type → `startup`** to see model loading, audio setup and click-to-first-frame timings. Some stages overlap. To benchmark three warm starts and stops with the default microphone, run `python benchmarks/startup.py` with Friday closed.
 
@@ -64,6 +74,10 @@ flowchart TB
         UI["Next.js interface<br/>Voice controls, keyboard, study library"]
         Host["Tauri 2 · Rust<br/>Commands and child processes"]
         View["Captions, animated figure<br/>and query activity"]
+        Companion["Transparent companion<br/>Pinned across Hyprland workspaces"]
+        UI -->|Phase and spoken words| Companion
+        Companion -->|Talk or interrupt| UI
+        Companion -->|Move or reopen main window| Host
         UI -->|Commands| Host
         Host -->|Voice events and request results| View
     end
@@ -90,6 +104,42 @@ flowchart TB
 ```
 
 The [Rust host](src-tauri/src/main.rs) owns the voice process. The [interface](app/page.js) subscribes to its events. The [activity panel](app/activity.js) records the route the engine actually took, so finding a similar passage doesn't count as a cache hit.
+
+#### Floating desktop companion
+
+Enable **Settings → Desktop companion**. On Hyprland with Lua rules, Friday floats above other windows across workspaces. A runtime rule handles placement and removes the compositor border, shadow and blur. No edits to your Hyprland configuration are required.
+
+- Drag the golden face to move it. Friday saves its position when you hide the companion or quit from the tray.
+- Click to start or stop a normal voice session. In Always On standby, a click opens one question without a wake phrase. Click during an Always On reply to interrupt it.
+- Double-click to bring back the full app. Right-click to hide the companion. Closing the main window while the companion is visible keeps Friday running; use **Quit Friday** in the tray to exit.
+
+The companion is a transparent Tauri webview. It uses a smaller version of the same particle renderer and receives the current phase and spoken caption from the main window. Both windows share one voice worker and one microphone session. Compositor-specific placement lives in [companion.rs](src-tauri/src/companion.rs).
+
+#### Always On · Wayland
+
+After setting up the voice environment, run `bash voice/setup-wake.sh` once. Use **Settings → Speech tests → Wake words** to check detection without sending a question. Enable **Settings → Always On** to listen in the background. Friday remembers this choice at launch. **Wake phrases & startup** lets you choose either or both phrases, sensitivity, acknowledgement, timeout and optional login startup.
+
+```mermaid
+flowchart TD
+    Session["Linux logind · active and unlocked"] --> Mic["PipeWire · 16 kHz mono"]
+    Mic --> Ring["Last 1.6 s in RAM"]
+    Mic --> KWS["CPU · sherpa-onnx Zipformer 3.3M"]
+    KWS -->|Enabled phrase candidate| Verify["Local Parakeet confirmation"]
+    Ring -->|Replay on candidate only| Verify
+    Verify -->|Rejected| KWS
+    Verify -->|Confirmed| Turn{"Speech after Hi Friday or Hey Friday?"}
+    Turn -->|Yes| Query["Continue decoding without wake prefix"]
+    Turn -->|260 ms quiet, no words| Ack["Optional cached Phonon: Yes, boss!"]
+    Ack -->|Speech interrupts playback| Query
+    Ack -->|No speech for 8 s by default| KWS
+    Query --> End["Existing turn detector"]
+    End -->|Final question| Route["Prepared answer or OpenCode"]
+    End -->|Rearm for next wake phrase| KWS
+```
+
+Each wake phrase or companion tap opens one question. The detector stays armed during answers, so you can interrupt with another wake phrase. Standby does not continuously transcribe conversations. Candidate audio is checked locally; rejected text is neither logged nor sent to OpenCode. Logs show `wake_candidate`, `wake_detected` (including verification time), `wake_rejected` and `wake_timeout`.
+
+Closing the window while Always On is active hides it in the tray. Use **Show Friday**, **Stop microphone**, or **Quit Friday** there. The Linux [session supervisor](voice/wake_platform.py) checks logind about once a second, closes capture on lock or inactive/unknown status, and retries disconnected audio. Lock detection depends on the locker updating `LockedHint`. The [wake detector](voice/wake.py) consumes audio frames independently of the Linux [audio adapter](voice/audio.py), so another platform can supply its own capture and session policy.
 
 ### 2. From microphone to first sound
 

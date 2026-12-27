@@ -1,7 +1,12 @@
+mod companion;
 use std::io::{BufRead, BufReader, Write};
 use std::process::{Child, Command, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
+use tauri::menu::{Menu, MenuItem};
+use tauri::tray::TrayIconBuilder;
 use tauri::{Emitter, Manager};
+use tauri_plugin_autostart::ManagerExt;
 
 fn forward_diagnostics(app: tauri::AppHandle, child: &mut Child, source: &'static str) {
     if let Some(stderr) = child.stderr.take() {
@@ -15,7 +20,19 @@ fn forward_diagnostics(app: tauri::AppHandle, child: &mut Child, source: &'stati
 }
 
 #[derive(Default)]
-struct Engine(Mutex<Option<Child>>);
+struct Engine(Mutex<Option<Child>>, AtomicBool);
+
+#[tauri::command]
+fn login_start(app: tauri::AppHandle, enabled: Option<bool>) -> Result<bool, String> {
+    let manager = app.autolaunch();
+    match enabled {
+        Some(true) => manager.enable(),
+        Some(false) => manager.disable(),
+        None => Ok(()),
+    }
+    .map_err(|e| e.to_string())?;
+    manager.is_enabled().map_err(|e| e.to_string())
+}
 
 #[tauri::command]
 fn prepare_voice(app: tauri::AppHandle, state: tauri::State<Engine>) -> Result<(), String> {
@@ -57,6 +74,7 @@ fn start_voice(
     let test = test.unwrap_or_default();
     let settings = serde_json::json!({
         "mode": test["mode"].as_str().unwrap_or("voice"),
+        "wake": test["wake"],
         "text": test["text"].as_str().unwrap_or_default(),
         "adaptive": adaptive.unwrap_or(true),
         "echo": test["echo"].as_bool().unwrap_or(true),
@@ -65,7 +83,9 @@ fn start_voice(
         "threshold": threshold.map(detection_range),
         "microphone": microphone, "speakers": speakers,
     });
-    send(&state, format!("{settings}\n").as_bytes())
+    send(&state, format!("{settings}\n").as_bytes())?;
+    state.1.store(settings["mode"] == "wake", Ordering::Relaxed);
+    Ok(())
 }
 
 fn ensure_worker(app: tauri::AppHandle, state: &Engine) -> Result<(), String> {
@@ -92,11 +112,15 @@ fn ensure_worker(app: tauri::AppHandle, state: &Engine) -> Result<(), String> {
                 .ok()
                 .filter(|value| value["type"].is_string())
                 .unwrap_or_else(|| serde_json::json!({"type":"voice_stdout","message":line}));
+            if event["type"] == "stopped" {
+                app.state::<Engine>().1.store(false, Ordering::Relaxed);
+            }
             let _ = app.emit("voice", event);
         }
         let state = app.state::<Engine>();
         if let Ok(mut slot) = state.0.lock() {
             if slot.as_ref().map(Child::id) == Some(pid) {
+                state.1.store(false, Ordering::Relaxed);
                 if let Some(mut child) = slot.take() {
                     let _ = child.wait();
                 }
@@ -156,8 +180,40 @@ async fn desktop_request(
 
 fn main() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_autostart::Builder::new().build())
         .manage(Engine::default())
+        .setup(|app| {
+            let show = MenuItem::with_id(app, "show", "Show Friday", true, None::<&str>)?;
+            let stop = MenuItem::with_id(app, "stop", "Stop microphone", true, None::<&str>)?;
+            let quit = MenuItem::with_id(app, "quit", "Quit Friday", true, None::<&str>)?;
+            let menu = Menu::with_items(app, &[&show, &stop, &quit])?;
+            TrayIconBuilder::new()
+                .icon(tauri::include_image!("icons/icon.png"))
+                .menu(&menu)
+                .on_menu_event(|app, event| match event.id.as_ref() {
+                    "show" => {
+                        if let Some(window) = app.get_webview_window("main") {
+                            let _ = window.show();
+                            let _ = window.set_focus();
+                        }
+                    }
+                    "stop" => {
+                        let _ = send(&app.state::<Engine>(), b"stop\n");
+                        let _ = app.emit("voice", serde_json::json!({"type":"tray_stop"}));
+                    }
+                    "quit" => {
+                        companion::remember(app);
+                        let _ = send(&app.state::<Engine>(), b"shutdown\n");
+                        app.exit(0);
+                    }
+                    _ => {}
+                })
+                .build(app)?;
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
+            companion::companion,
+            login_start,
             prepare_voice,
             start_voice,
             configure_detection,
@@ -166,8 +222,26 @@ fn main() {
             interrupt_voice
         ])
         .on_window_event(|window, event| {
+            if window.label() == "companion" {
+                if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                    api.prevent_close();
+                    let _ = window.emit("voice", serde_json::json!({"type":"hide_companion"}));
+                }
+                return;
+            }
+            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                let companion_visible = window
+                    .get_webview_window("companion")
+                    .is_some_and(|w| w.is_visible().unwrap_or(false));
+                if (companion_visible || window.state::<Engine>().1.load(Ordering::Relaxed))
+                    && window.hide().is_ok()
+                {
+                    api.prevent_close();
+                }
+            }
             if matches!(event, tauri::WindowEvent::Destroyed) {
                 let _ = send(&window.state::<Engine>(), b"shutdown\n");
+                window.app_handle().exit(0);
             }
         })
         .run(tauri::generate_context!())

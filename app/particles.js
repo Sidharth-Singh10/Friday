@@ -22,6 +22,7 @@ const vertex = `
   uniform vec4 pose;
   uniform vec4 motion;
   uniform float pixels;
+  uniform float detail;
   varying float alpha;
   void main() {
     vec2 p = grain.xy;
@@ -41,7 +42,9 @@ const vertex = `
     alpha = grain.w * (1.-.55*fuzz) * (1.-.64*motion.z)
           * (.78+.22*sin(phase+t*2.)) * (1.-.3*tip);
     gl_Position = vec4((pose.xy+p)*vec2(.004,-.004),0.,1.);
-    gl_PointSize = max(1.,pixels*(.65+grain.w*1.08));
+    float size = pixels*(.65+grain.w*1.08);
+    gl_PointSize = max(1.,size);
+    if (detail < 1.) alpha *= min(1.,max(detail,size)*max(detail,size));
   }`;
 
 const fragment = `
@@ -53,19 +56,20 @@ const fragment = `
     gl_FragColor = vec4(tint,alpha*(1.-smoothstep(.1,.53,r)));
   }`;
 
-function renderer(canvas) {
+function renderer(canvas, count) {
+  const dots = grains(count);
+  const scaleDetail = Math.sqrt(108000 / count);
   const gl = canvas.getContext("webgl", { alpha: true, antialias: false, depth: false });
   if (!gl) {
     // A static grain field still follows the face on machines without WebGL.
     const ctx = canvas.getContext("2d");
-    const dots = grains(48000);
     const stamp = document.createElement("canvas");
     stamp.width = stamp.height = 500;
     const ink = stamp.getContext("2d");
     ink.fillStyle = "#ffd17a";
     for (let i = 0; i < dots.length; i += 4) {
-      ink.globalAlpha = dots[i + 3] * .65;
-      ink.fillRect(250 + dots[i], 250 + dots[i + 1], 1, 1);
+      ink.globalAlpha = dots[i + 3] * .32 * scaleDetail;
+      ink.fillRect(250 + dots[i], 250 + dots[i + 1], scaleDetail, scaleDetail);
     }
     return {
       draw(x, y, dx, dy, t, pulse, rest) {
@@ -92,21 +96,21 @@ function renderer(canvas) {
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
   gl.useProgram(program);
   gl.uniform3f(gl.getUniformLocation(program, "tint"), 1, .82, .48);
-  const count = 108000;
   const buffer = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-  gl.bufferData(gl.ARRAY_BUFFER, grains(count), gl.STATIC_DRAW);
+  gl.bufferData(gl.ARRAY_BUFFER, dots, gl.STATIC_DRAW);
   const attr = gl.getAttribLocation(program, "grain");
   gl.enableVertexAttribArray(attr);
   gl.vertexAttribPointer(attr, 4, gl.FLOAT, false, 0, 0);
   const [pose, motion, pixels] = ["pose", "motion", "pixels"].map(key => gl.getUniformLocation(program, key));
+  gl.uniform1f(gl.getUniformLocation(program, "detail"), scaleDetail);
   gl.enable(gl.BLEND);
   gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   return {
     draw(x, y, dx, dy, t, pulse, rest, trail) {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.uniform1f(pixels, canvas.width / 500);
+      gl.uniform1f(pixels, canvas.width / 500 * scaleDetail);
       gl.uniform4f(pose, x, y, dx, dy);
       gl.uniform4f(motion, t, pulse, rest, trail);
       gl.drawArrays(gl.POINTS, 0, count);
@@ -118,14 +122,15 @@ function renderer(canvas) {
   };
 }
 
-export function animate(stage) {
+export function animate(stage, detail) {
   const canvas = stage.querySelector("canvas");
   const face = stage.querySelector("button");
   const eyes = face.firstElementChild;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const events = new AbortController();
   const on = (target, name, fn) => target.addEventListener(name, fn, {signal: events.signal});
-  let scene = renderer(canvas);
+  const count = detail === "companion" ? 20000 : detail === "low" ? 48000 : detail === "high" ? 240000 : detail === "ultra" ? 480000 : 108000;
+  let scene = renderer(canvas, count);
   let x = 0, y = 0, vx = 0, vy = 0, gazeX = 0, gazeY = 0;
   let pointerX = 0, pointerY = 0, press, moved = false, pendingPointer;
   let time = 0, pulse = 0, rest = 0, last = 0, frame, skipped = false;
@@ -134,6 +139,7 @@ export function animate(stage) {
   }
   function draw(now) {
     frame = 0;
+    if (detail==="companion" && now-last<32) return request();
     if (pendingPointer) {
       updatePointer(pendingPointer);
       pendingPointer = null;
@@ -164,16 +170,18 @@ export function animate(stage) {
     const speech = phase === "Speaking" ? .11 + .07 * Math.sin(time * 13) + .04 * Math.sin(time * 19) : 0;
     const focus = phase === "Listening" ? -.1 : 0;
     const sway = thinking ? Math.sin(time * 4) * 18 : 0;
+    const openness = thinking ? .65 : phase === "Listening" ? 1.15 : 1;
+    const open = Math.max(.09, blink * (1-rest) * openness);
     scene.draw(x, y + bob, gazeX, gazeY, time, still ? 0 : pulse + speech + focus,
       rest, still ? 0 : vx * .04 + sway);
     const eyeX = x + gazeX;
     const eyeY = y + bob + gazeY + (thinking ? 5 : 22) + rest * 12;
-    const openness = thinking ? .65 : phase === "Listening" ? 1.15 : 1;
-    eyes.style.transform = `translate(${eyeX / 5}cqw,${eyeY / 5}cqw) scaleY(${Math.max(.09, blink * (1-rest) * openness)})`;
+    eyes.style.transform = `translate(${eyeX / 5}cqw,${eyeY / 5}cqw) scaleY(${open})`;
     if (!still && (!sleep || rest < .999 || drag)) request();
   }
   const resize = new ResizeObserver(() => {
-    canvas.width = canvas.height = Math.round(stage.clientWidth * Math.min(devicePixelRatio, 2));
+    const ratio = detail === "low" ? 1 : detail === "ultra" ? 3 : 2;
+    canvas.width = canvas.height = Math.round(stage.clientWidth * Math.min(devicePixelRatio, ratio));
     request();
   });
   resize.observe(stage);
@@ -229,7 +237,7 @@ export function animate(stage) {
     if (!skipped) request();
   });
   on(canvas,"webglcontextlost",e => { e.preventDefault(); skipped = true; });
-  on(canvas,"webglcontextrestored",() => { scene = renderer(canvas); skipped = false; request(); });
+  on(canvas,"webglcontextrestored",() => { scene = renderer(canvas, count); skipped = false; request(); });
   request();
   return () => {
     events.abort();
